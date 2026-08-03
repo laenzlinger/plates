@@ -1,0 +1,31 @@
+# Simple engraved label plate — wood
+# 80x30mm, single text line, border
+
+plate:
+  width: 80.0
+  height: 30.0
+  material: wood
+  border: 2.0
+
+tool:
+  vbit_angle: 60
+  vbit_depth_max: 1.5
+  end_mill_dia: 3.0
+
+features:
+  - type: text
+    text: "PLATES"
+    x: 40.0       # center X
+    y: 15.0       # center Y
+    align: center
+    font: /usr/share/fonts/TTF/Roboto-Bold.ttf
+    size: 8.0
+    strategy: vcarve
+
+  - type: rect
+    x: 3.0
+    y: 3.0
+    width: 74.0
+    height: 24.0
+    strategy: profile
+    depth: 3.5

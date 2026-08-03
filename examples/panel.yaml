@@ -1,0 +1,72 @@
+# Multi-feature panel — aluminium
+# 120x40mm, labels + mounting holes + border
+
+plate:
+  width: 120.0
+  height: 40.0
+  material: alu
+  border: 0.0
+
+tool:
+  vbit_angle: 90       # 90deg V-bit common for alu engraving
+  vbit_depth_max: 0.3  # shallow for alu
+  end_mill_dia: 2.0
+  depth_per_pass: 0.1
+
+features:
+  # Main label
+  - type: text
+    text: "INPUT"
+    x: 30.0
+    y: 28.0
+    align: center
+    font: /usr/share/fonts/TTF/Roboto-Bold.ttf
+    size: 5.0
+    strategy: vcarve
+
+  - type: text
+    text: "OUTPUT"
+    x: 90.0
+    y: 28.0
+    align: center
+    font: /usr/share/fonts/TTF/Roboto-Bold.ttf
+    size: 5.0
+    strategy: vcarve
+
+  # Mounting holes
+  - type: circle
+    x: 8.0
+    y: 20.0
+    diameter: 4.2      # M4 clearance
+    strategy: profile
+    depth: 2.0
+
+  - type: circle
+    x: 112.0
+    y: 20.0
+    diameter: 4.2
+    strategy: profile
+    depth: 2.0
+
+  # Jack hole cutouts
+  - type: circle
+    x: 30.0
+    y: 14.0
+    diameter: 9.5      # 6.35mm jack
+    strategy: profile
+    depth: 2.0
+
+  - type: circle
+    x: 90.0
+    y: 14.0
+    diameter: 9.5
+    strategy: profile
+    depth: 2.0
+
+  # Divider line
+  - type: line
+    x1: 60.0
+    y1: 4.0
+    x2: 60.0
+    y2: 36.0
+    strategy: vcarve
