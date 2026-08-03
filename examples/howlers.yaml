@@ -31,7 +31,8 @@ features:
     tile: true
     tile_h: 1
     tile_v: 0
-    edge_thickness: 4.0
+    edge_thickness: 3.0
+    edge_scale: 0.4
     edge_flip_y: true
 
   - type: text

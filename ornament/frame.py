@@ -50,6 +50,7 @@ class FrameConfig:
     corner_raw: str = "bottom-left"  # which corner the raw file represents:
                                      # "bottom-left" | "top-left" | "bottom-right" | "top-right"
     edge_flip_y: bool = False        # flip edge ornament vertically
+    edge_scale: float = 1.0          # scale edge tile to this fraction of the gap (0.4 = 40% of gap)
     strategy: Literal["vcarve"] = "vcarve"
 
 
@@ -142,11 +143,11 @@ def build_frame(
         if cfg.tile:
             contours += _tile_edge_h(edge_orn, edge_h, gap_x,
                                      x0=frame_x0 + corner_w, y0=frame_y0,
-                                     n_tiles=cfg.tile_h)
+                                     n_tiles=cfg.tile_h, edge_scale=cfg.edge_scale)
             contours += _tile_edge_h(edge_orn, edge_h, gap_x,
                                      x0=frame_x0 + corner_w,
                                      y0=frame_y1 - edge_h,
-                                     n_tiles=cfg.tile_h)
+                                     n_tiles=cfg.tile_h, edge_scale=cfg.edge_scale)
         else:
             contours += place(edge_orn, gap_x, edge_h,
                               origin_x=frame_x0 + corner_w, origin_y=frame_y0,
@@ -220,6 +221,7 @@ def _tile_edge_h(
     x0: float,
     y0: float,
     n_tiles: int | None = None,
+    edge_scale: float = 1.0,
 ) -> list[Contour]:
     """Tile horizontal edge pieces across gap_mm, centred."""
     if orn.width == 0:
@@ -233,15 +235,16 @@ def _tile_edge_h(
         height_mm = orn.height * scale
 
     n = n_tiles if n_tiles is not None else max(1, int(gap_mm / piece_w))
-    # Scale piece to fit exactly n tiles across the gap
-    piece_w = gap_mm / n
+    # Scale piece width by edge_scale, then centre in gap
+    piece_w = (gap_mm / n) * edge_scale
     height_mm = orn.height * (piece_w / orn.width)
-    offset = 0.0
+    cell_w = gap_mm / n
+    cell_offset = (cell_w - piece_w) / 2.0  # centre each tile in its cell
 
     contours = []
     for i in range(n):
         contours += place(orn, piece_w, height_mm,
-                          origin_x=x0 + offset + i * piece_w, origin_y=y0)
+                          origin_x=x0 + i * cell_w + cell_offset, origin_y=y0)
     return contours
 
 

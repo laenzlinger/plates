@@ -86,6 +86,7 @@ def generate_gcode(conf: cfg.Config, layouts: dict) -> str:
                 corner_size=feat.corner_size, edge_thickness=feat.edge_thickness,
                 tile=feat.tile, tile_h=feat.tile_h, tile_v=feat.tile_v,
                 corner_raw=feat.corner_raw, edge_flip_y=feat.edge_flip_y,
+                edge_scale=feat.edge_scale,
             )
             print(f"  Fetching ornaments {feat.corner} + {feat.edge} from CTAN (cached after first run)...")
             frame_contours = build_frame(conf.plate.width, conf.plate.height, fc)
