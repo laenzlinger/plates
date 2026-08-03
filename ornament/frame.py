@@ -216,9 +216,8 @@ def _tile_edge_h(
         piece_w = gap_mm
         height_mm = orn.height * scale
 
-    n = max(1, int(gap_mm / piece_w))
-    total = n * piece_w
-    offset = (gap_mm - total) / 2.0  # centre the tiles
+    n = 1
+    offset = (gap_mm - piece_w) / 2.0  # centre the tiles
 
     contours = []
     for i in range(n):
@@ -246,9 +245,8 @@ def _tile_edge_v(
         piece_h = gap_mm
         width_mm = orn.height * scale
 
-    n = max(1, int(gap_mm / piece_h))
-    total = n * piece_h
-    offset = (gap_mm - total) / 2.0
+    n = 1
+    offset = (gap_mm - piece_h) / 2.0
 
     contours = []
     for i in range(n):
