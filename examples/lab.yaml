@@ -35,7 +35,7 @@ features:
     x: 105.0
     y: 62.0
     align: center
-    font: fonts/ReliefSingleLineCAD-Regular.ttf
+    font: fonts/Caveat-Regular.ttf
     size: 16.0
     strategy: vcarve
     vcarve_min_branch: 0.5
