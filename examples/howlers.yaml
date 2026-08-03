@@ -19,7 +19,7 @@ tool:
   vbit_angle: 60
   vbit_depth_max: 3.0      # 2x scale → 2x depth
   end_mill_dia: 4.0
-  vcarve_densify: 0.5
+  vcarve_densify: 0.1
   vcarve_min_branch: 4.0   # scaled from 2mm
 
 features:
@@ -46,7 +46,6 @@ features:
     strategy: pocket_vcarve
     depth: 1.5
     vcarve_min_branch: 1.0
-    vcarve_densify: 0.1
 
   - type: text
     text: "HOWLERS"
@@ -58,7 +57,6 @@ features:
     strategy: pocket_vcarve
     depth: 2.0
     vcarve_min_branch: 1.0
-    vcarve_densify: 0.1
 
   - type: text
     text: "Blues  Ragtime  Swing  Chanson"
