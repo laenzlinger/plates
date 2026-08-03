@@ -160,11 +160,14 @@ def validate_gcode(gcode: str) -> list[str]:
     """Basic G-code validation (grblHAL compatible)."""
     errors = []
     for i, line in enumerate(gcode.splitlines(), 1):
+        if line.startswith("("):
+            # Comments may contain unicode (font names, symbols)
+            if len(line) > 70:
+                errors.append(f"  line {i}: comment too long ({len(line)} chars)")
+            continue
         if not line.isascii():
             errors.append(f"  line {i}: non-ASCII: {repr(line)}")
-        if line.startswith("(") and len(line) > 70:
-            errors.append(f"  line {i}: comment too long ({len(line)} chars)")
-        if not line.startswith("(") and len(line) > 70:
+        if len(line) > 70:
             errors.append(f"  line {i}: line too long ({len(line)} chars): {line[:50]}...")
     return errors
 

@@ -1,0 +1,52 @@
+# Christof's Lab — electronics and software laboratory plate
+#
+# Font: MesloLGLDZ Nerd Font (console font with symbols)
+# Plate: 210x100mm wood (A5 width, reduced height)
+# Mount with long axis along machine Y.
+# Set G54 origin at front-left corner of stock.
+
+plate:
+  width: 210.0
+  height: 100.0
+  material: wood
+  swap_xy: true
+
+tool:
+  vbit_angle: 60
+  vbit_depth_max: 2.0
+  end_mill_dia: 4.0
+  vcarve_densify: 0.1
+  vcarve_min_branch: 1.0
+
+features:
+  # Minimal corner frame
+  - type: frame
+    corner: 41
+    margin: 3.0
+    corner_size: 20.0
+    corner_raw: top-left
+    tile: false
+    tile_h: 0
+    tile_v: 0
+
+  # Main title
+  - type: text
+    text: "Christof's Lab"
+    x: 105.0
+    y: 62.0
+    align: center
+    font: /usr/share/fonts/TTF/MesloLGLDZNerdFont-Regular.ttf
+    size: 16.0
+    strategy: vcarve
+
+  # Subtitle with Nerd Font symbols
+  # wrench=\uf0ad  microchip=\uf2db  terminal=\ue795
+  - type: text
+    text: "\uf0ad Hardware · \uf2db Electronics · \ue795 Software"
+    x: 105.0
+    y: 30.0
+    align: center
+    font: /usr/share/fonts/TTF/MesloLGLDZNerdFont-Regular.ttf
+    size: 6.0
+    strategy: vcarve
+    vcarve_min_branch: 0.5
