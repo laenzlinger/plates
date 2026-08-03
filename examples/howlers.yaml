@@ -4,52 +4,82 @@
 #   FancyPantsNF  — custom display font used for the band name
 #   Josefin Sans Bold — heading font
 #
-# Plate: 180x80mm, wood
+# Plate: 360x160mm (2x scale, rotated 90° = portrait), wood
+# Fits machine: X=160mm (<220mm travel), Y=360mm (<380mm travel)
+#
+# Text sizes constrained by plate width (160mm inner ~152mm).
+# Vertical space used generously.
 
 plate:
-  width: 180.0
-  height: 80.0
+  width: 160.0
+  height: 360.0
   material: wood
 
 tool:
   vbit_angle: 60
-  vbit_depth_max: 1.5
+  vbit_depth_max: 3.0      # deeper cuts for larger ornaments
   end_mill_dia: 4.0        # shank diameter
   vcarve_densify: 0.5      # centerline accuracy in mm
-  vcarve_min_branch: 2.0   # prune ornament branches shorter than 2mm
+  vcarve_min_branch: 4.0   # scaled from 2mm
 
 features:
   # Ornamental frame — heavy acanthus corners, bold leaf edge
   - type: frame
     corner: 33
     edge: 89
-    margin: 2.0
+    margin: 4.0
 
-  # "Black&White Chocolate" in FancyPantsNF (the website's display font)
+  # "Black&White Chocolate" in FancyPantsNF
   - type: text
     text: "Black&White Chocolate"
-    x: 90.0
-    y: 57.0
+    x: 80.0
+    y: 270.0
     align: center
     font: fonts/FancyPantsNF.otf
     size: 7.0
     strategy: vcarve
 
-  # "HOWLERS" large, also in FancyPantsNF
+  # Decorative divider line
+  - type: line
+    x1: 20.0
+    y1: 248.0
+    x2: 140.0
+    y2: 248.0
+    strategy: vcarve
+
+  # "HOWLERS" — maximum size that fits the width
   - type: text
     text: "HOWLERS"
-    x: 90.0
-    y: 33.0
+    x: 80.0
+    y: 180.0
     align: center
     font: fonts/FancyPantsNF.otf
     size: 16.0
     strategy: vcarve
 
-  # Subtitle in Josefin Sans Bold (the website's heading font)
+  # Decorative divider line
+  - type: line
+    x1: 20.0
+    y1: 112.0
+    x2: 140.0
+    y2: 112.0
+    strategy: vcarve
+
+  # Subtitle
   - type: text
     text: "Blues  Ragtime  Swing  Chanson"
-    x: 90.0
-    y: 17.0
+    x: 80.0
+    y: 78.0
+    align: center
+    font: fonts/JosefinSans-Bold.ttf
+    size: 4.5
+    strategy: vcarve
+
+  # Website
+  - type: text
+    text: "www.howlers.ch"
+    x: 80.0
+    y: 40.0
     align: center
     font: fonts/JosefinSans-Bold.ttf
     size: 4.5
