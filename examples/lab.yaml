@@ -35,9 +35,10 @@ features:
     x: 105.0
     y: 62.0
     align: center
-    font: /usr/share/fonts/TTF/MesloLGLDZNerdFont-Regular.ttf
+    font: fonts/ReliefSingleLineCAD-Regular.ttf
     size: 16.0
     strategy: vcarve
+    vcarve_min_branch: 0.5
 
   # Subtitle with Nerd Font symbols
   # wrench=\uf0ad  microchip=\uf2db  terminal=\ue795
