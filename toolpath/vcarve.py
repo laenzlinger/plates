@@ -29,7 +29,7 @@ def _lerp(a, b, t):
     return (a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t)
 
 
-def _flatten_quadratic(p0, p1, p2, tolerance=0.05) -> list[tuple[float, float]]:
+def _flatten_quadratic(p0, p1, p2, tolerance=0.01) -> list[tuple[float, float]]:
     """Flatten quadratic bezier to polyline."""
     pts = [p0]
     _subdivide_quad(p0, p1, p2, pts, tolerance)
@@ -52,7 +52,7 @@ def _subdivide_quad(p0, p1, p2, out, tol):
     _subdivide_quad(mc, m12, p2, out, tol)
 
 
-def _flatten_cubic(p0, p1, p2, p3, tolerance=0.05) -> list[tuple[float, float]]:
+def _flatten_cubic(p0, p1, p2, p3, tolerance=0.01) -> list[tuple[float, float]]:
     """Flatten cubic bezier to polyline."""
     pts = [p0]
     _subdivide_cubic(p0, p1, p2, p3, pts, tolerance)

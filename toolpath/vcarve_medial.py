@@ -47,6 +47,35 @@ from toolpath.vcarve import contour_to_polyline
 
 # ── CONTOURS → SHAPELY POLYGON ────────────────────────────────────────────────
 
+def _make_valid_polygon(pts: list) -> "Polygon | None":
+    """Build a valid shapely Polygon from a list of points.
+
+    Applies make_valid() to repair self-intersections from bezier flattening.
+    Returns None if the result is empty or degenerate.
+    """
+    import shapely
+    if len(pts) < 3:
+        return None
+    try:
+        p = Polygon(pts)
+        if not p.is_valid:
+            p = p.buffer(0)
+        if not p.is_valid:
+            p = shapely.make_valid(p)
+        # make_valid may return a GeometryCollection — extract polygons
+        if p.geom_type == "GeometryCollection":
+            polys = [g for g in p.geoms if g.geom_type in ("Polygon", "MultiPolygon")]
+            if not polys:
+                return None
+            from shapely.ops import unary_union
+            p = unary_union(polys)
+        if p.is_empty or p.area < 1e-6:
+            return None
+        return p
+    except Exception:
+        return None
+
+
 def contours_to_polygon(contours: list[Contour]) -> Polygon | MultiPolygon | None:
     """Convert a list of closed contours to a shapely Polygon.
 
@@ -57,19 +86,9 @@ def contours_to_polygon(contours: list[Contour]) -> Polygon | MultiPolygon | Non
     polys = []
     for contour in contours:
         pts = contour_to_polyline(contour)
-        if len(pts) < 3:
-            continue
-        try:
-            p = Polygon(pts)
-            if not p.is_valid:
-                p = p.buffer(0)
-            if not p.is_valid:
-                import shapely
-                p = shapely.make_valid(p)
-            if p.is_valid and p.area > 1e-6:
-                polys.append(p)
-        except Exception:
-            continue
+        p = _make_valid_polygon(pts)
+        if p is not None:
+            polys.append(p)
 
     if not polys:
         return None

@@ -100,9 +100,10 @@ def pocket_text(gc: GCode, layout: TextLayout, depth: float, label: str = "text 
             if len(poly_pts) < 3:
                 continue
             try:
-                poly = Polygon(poly_pts)
-                if not poly.is_valid:
-                    poly = poly.buffer(0)
+                from toolpath.vcarve_medial import _make_valid_polygon
+                poly = _make_valid_polygon(poly_pts)
+                if poly is None:
+                    continue
                 _pocket_polygon(gc, poly, depth)
             except Exception:
                 pass  # skip degenerate contours
