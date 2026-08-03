@@ -223,7 +223,7 @@ class TestFrameBuilder:
     def test_frame_produces_contours(self, monkeypatch):
         corner = _square_orn(100)
         edge = _rule_orn(200, 20)
-        monkeypatch.setattr("ornament.catalog.get", lambda n: corner if n == 61 else edge)
+        monkeypatch.setattr("ornament.catalog.get", lambda n, c="vectorian": corner if n == 61 else edge)
 
         cfg = FrameConfig(corner=61, edge=88, margin=2.0)
         contours = build_frame(120.0, 60.0, cfg)
@@ -233,7 +233,7 @@ class TestFrameBuilder:
         """Four corners = 4 × (contours per corner ornament)."""
         corner = _square_orn(100)
         edge = _rule_orn(200, 20)
-        monkeypatch.setattr("ornament.catalog.get", lambda n: corner if n == 61 else edge)
+        monkeypatch.setattr("ornament.catalog.get", lambda n, c="vectorian": corner if n == 61 else edge)
 
         # Each corner ornament has 1 contour (the square)
         cfg = FrameConfig(corner=61, edge=88, margin=2.0)
@@ -245,7 +245,7 @@ class TestFrameBuilder:
         """All corner contour points must be inside plate bounds."""
         corner = _square_orn(100)
         edge = _rule_orn(200, 20)
-        monkeypatch.setattr("ornament.catalog.get", lambda n: corner if n == 61 else edge)
+        monkeypatch.setattr("ornament.catalog.get", lambda n, c="vectorian": corner if n == 61 else edge)
 
         pw, ph = 120.0, 80.0
         cfg = FrameConfig(corner=61, edge=88, margin=3.0, corner_size=15.0)
@@ -260,7 +260,7 @@ class TestFrameBuilder:
     def test_frame_explicit_corner_size(self, monkeypatch):
         corner = _square_orn(100)
         edge = _rule_orn(200, 20)
-        monkeypatch.setattr("ornament.catalog.get", lambda n: corner if n == 61 else edge)
+        monkeypatch.setattr("ornament.catalog.get", lambda n, c="vectorian": corner if n == 61 else edge)
 
         cfg = FrameConfig(corner=61, edge=88, margin=2.0, corner_size=10.0)
         # Should not raise
@@ -270,7 +270,7 @@ class TestFrameBuilder:
     def test_frame_tile_mode(self, monkeypatch):
         corner = _square_orn(100)
         edge = _rule_orn(200, 20)
-        monkeypatch.setattr("ornament.catalog.get", lambda n: corner if n == 61 else edge)
+        monkeypatch.setattr("ornament.catalog.get", lambda n, c="vectorian": corner if n == 61 else edge)
 
         cfg = FrameConfig(corner=61, edge=88, margin=2.0, tile=True)
         contours = build_frame(200.0, 100.0, cfg)
