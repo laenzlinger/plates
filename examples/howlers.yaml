@@ -46,6 +46,7 @@ features:
     strategy: pocket_vcarve
     depth: 1.5
     vcarve_min_branch: 1.0
+    vcarve_densify: 0.1
 
   - type: text
     text: "HOWLERS"
@@ -57,6 +58,7 @@ features:
     strategy: pocket_vcarve
     depth: 2.0
     vcarve_min_branch: 1.0
+    vcarve_densify: 0.1
 
   - type: text
     text: "Blues  Ragtime  Swing  Chanson"
