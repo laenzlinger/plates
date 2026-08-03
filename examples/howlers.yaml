@@ -25,7 +25,7 @@ features:
   - type: frame
     corner: 41
     margin: 4.0
-    corner_size: 40.0
+    corner_size: 50.0
     corner_raw: top-left
     tile: false
     tile_h: 0
