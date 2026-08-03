@@ -119,10 +119,13 @@ def parse(text: str) -> PgfOrnament:
 
     flush()
 
-    # Fall back to computing bbox from path coordinates
-    if not has_bbox and all_x:
-        x_min, y_min = min(all_x), min(all_y)
-        x_max, y_max = max(all_x), max(all_y)
+    # Use path extents if they're larger than declared bbox (some ornaments
+    # have decorative elements outside the declared bounding box)
+    if all_x:
+        x_min = min(x_min, min(all_x))
+        y_min = min(y_min, min(all_y))
+        x_max = max(x_max, max(all_x))
+        y_max = max(y_max, max(all_y))
 
     return PgfOrnament(x_min=x_min, y_min=y_min, x_max=x_max, y_max=y_max,
                        contours=contours)
