@@ -17,7 +17,7 @@ import config as cfg
 import preview as prev
 from layout import resolve_text
 from toolpath.common import GCode
-from toolpath import pocket, vcarve
+from toolpath import pocket, vcarve, vcarve_medial
 from config import (
     CircleFeature,
     FrameFeature,
@@ -27,11 +27,19 @@ from config import (
 )
 
 
+def _vcarve_kwargs(tool: cfg.ToolConfig) -> dict:
+    return dict(
+        densify_distance=tool.vcarve_densify,
+        min_branch_length=tool.vcarve_min_branch,
+    )
+
+
 def generate_gcode(conf: cfg.Config, layouts: dict) -> str:
     """Generate G-code for all features in the config."""
     gc = GCode(conf.tool)
     plate_name = conf.source_path.stem if conf.source_path else "plate"
     gc.header(f"Plate: {plate_name}", conf.plate.material)
+    kw = _vcarve_kwargs(conf.tool)
 
     for i, feat in enumerate(conf.features):
         label = f"feature[{i}]"
@@ -42,24 +50,33 @@ def generate_gcode(conf: cfg.Config, layouts: dict) -> str:
                 print(f"  WARNING: skipping text feature[{i}] '{feat.text}' (no layout)", file=sys.stderr)
                 continue
             if feat.strategy == "vcarve":
+                vcarve_medial.vcarve_medial_text(gc, layout, label=feat.text, **kw)
+            elif feat.strategy == "outline":
                 vcarve.vcarve_text(gc, layout, label=feat.text)
             else:
                 pocket.pocket_text(gc, layout, feat.depth, label=feat.text)
 
         elif isinstance(feat, RectFeature):
-            if feat.strategy == "profile":
+            if feat.strategy == "vcarve":
+                vcarve_medial.vcarve_medial_rect(gc, feat, label=label)
+            elif feat.strategy == "profile":
                 pocket.profile_rect(gc, feat, label=label)
             else:
                 pocket.pocket_rect(gc, feat, label=label)
 
         elif isinstance(feat, CircleFeature):
-            if feat.strategy == "profile":
+            if feat.strategy == "vcarve":
+                vcarve_medial.vcarve_medial_circle(gc, feat, label=label)
+            elif feat.strategy == "profile":
                 pocket.profile_circle(gc, feat, label=label)
             else:
                 pocket.pocket_circle(gc, feat, label=label)
 
         elif isinstance(feat, LineFeature):
-            vcarve.vcarve_line(gc, feat, label=label)
+            if feat.strategy == "vcarve":
+                vcarve_medial.vcarve_medial_line(gc, feat, label=label)
+            else:
+                vcarve.vcarve_line(gc, feat, label=label)
 
         elif isinstance(feat, FrameFeature):
             from ornament.frame import FrameConfig, build_frame
@@ -74,9 +91,12 @@ def generate_gcode(conf: cfg.Config, layouts: dict) -> str:
             print(f"  Fetching ornaments {feat.corner} + {feat.edge} from CTAN (cached after first run)...")
             frame_contours = build_frame(conf.plate.width, conf.plate.height, fc)
             gc.comment(f"Frame: corner={feat.corner} edge={feat.edge} margin={feat.margin}mm")
-            vcarve.vcarve_contours(gc, frame_contours,
-                                   depth=conf.tool.vbit_depth_max,
-                                   label=label)
+            if feat.strategy == "vcarve":
+                vcarve_medial.vcarve_medial_contours(gc, frame_contours, label=label, **kw)
+            else:
+                vcarve.vcarve_contours(gc, frame_contours,
+                                       depth=conf.tool.vbit_depth_max,
+                                       label=label)
 
     gc.footer()
     return gc.output()

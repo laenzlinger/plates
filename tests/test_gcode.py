@@ -233,10 +233,9 @@ class TestFullPipeline:
         # Each feature leaves a distinctive mark in the output:
         # rect: visits X near its corners (5..25)
         # circle: visits X near 50 (center ± cut radius)
-        # line: ends at X=95
-        assert "X95.000" in gcode       # line endpoint
-        assert "X50" in gcode or any(   # circle center area
-            f"X{x:.3f}" in gcode for x in [53.5, 46.5, 50.0])
+        # line: passes through X=95 area
+        assert any(f"X{x:.3f}" in gcode for x in [94.5, 94.75, 95.0, 95.25])
+        assert any(f"X{x:.3f}" in gcode for x in [53.5, 46.5, 50.0])
         assert validate_gcode(gcode) == []
 
     def test_no_line_exceeds_70_chars(self):
