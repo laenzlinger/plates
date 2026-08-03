@@ -171,7 +171,8 @@ class FrameFeature:
     type: str = "frame"
     corner: int = 61
     edge: int = 88
-    collection: str = "vectorian"   # vectorian | han
+    collection: str = "vectorian"
+    edge_collection: str = "vectorian"
     margin: float = 3.0
     corner_size: float | None = None
     edge_thickness: float | None = None
@@ -264,6 +265,7 @@ def _load_feature(raw: dict) -> Feature:
             corner=int(raw.get("corner", 61)),
             edge=int(raw.get("edge", 88)),
             collection=raw.get("collection", "vectorian"),
+            edge_collection=raw.get("edge_collection", "vectorian"),
             margin=float(raw.get("margin", 3.0)),
             corner_size=float(raw["corner_size"]) if "corner_size" in raw else None,
             edge_thickness=float(raw["edge_thickness"]) if "edge_thickness" in raw else None,

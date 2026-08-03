@@ -41,7 +41,8 @@ class FrameConfig:
     """All parameters for a frame feature."""
     corner: int = catalog.DEFAULT_CORNER
     edge: int = catalog.DEFAULT_EDGE
-    collection: str = "vectorian"    # vectorian | han
+    collection: str = "vectorian"    # vectorian | han — applies to corner
+    edge_collection: str = "vectorian"  # collection for edge ornament
     margin: float = 3.0
     corner_size: float | None = None
     edge_thickness: float | None = None
@@ -65,7 +66,7 @@ def build_frame(
     """
     # Load ornaments
     corner_orn = catalog.get(cfg.corner, cfg.collection)
-    edge_orn = catalog.get(cfg.edge, cfg.collection)
+    edge_orn = catalog.get(cfg.edge, cfg.edge_collection)
 
     m = cfg.margin
 
