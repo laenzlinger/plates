@@ -39,14 +39,17 @@ from ornament.pgf import place
 @dataclass
 class FrameConfig:
     """All parameters for a frame feature."""
-    corner: int = catalog.DEFAULT_CORNER    # vectorian number for corner piece
-    edge: int = catalog.DEFAULT_EDGE        # vectorian number for edge piece
-    margin: float = 3.0                     # mm from plate edge to frame outer edge
-    corner_size: float | None = None        # mm — corner piece size (None = auto)
-    edge_thickness: float | None = None     # mm — edge piece height (None = auto)
-    tile: bool = False                      # tile edge pieces vs stretch
-    tile_h: int | None = None               # number of tiles on top/bottom (None = auto)
-    tile_v: int | None = None               # number of tiles on left/right (None = auto)
+    corner: int = catalog.DEFAULT_CORNER
+    edge: int = catalog.DEFAULT_EDGE
+    margin: float = 3.0
+    corner_size: float | None = None
+    edge_thickness: float | None = None
+    tile: bool = False
+    tile_h: int | None = None
+    tile_v: int | None = None
+    corner_raw: str = "bottom-left"  # which corner the raw file represents:
+                                     # "bottom-left" | "top-left" | "bottom-right" | "top-right"
+    edge_flip_y: bool = False        # flip edge ornament vertically
     strategy: Literal["vcarve"] = "vcarve"
 
 
@@ -102,24 +105,33 @@ def build_frame(
     contours: list[Contour] = []
 
     # === CORNERS ===
-    # Bottom-left: raw orientation
-    contours += place(corner_orn, corner_w, corner_h,
-                      origin_x=frame_x0, origin_y=frame_y0)
+    # Determine base flips from corner_raw orientation
+    # We need: BL=no flip, BR=flip_x, TL=flip_y, TR=flip_x+flip_y
+    # If raw file is not BL, we adjust all four accordingly
+    raw = cfg.corner_raw
+    base_fx = raw in ("bottom-right", "top-right")
+    base_fy = raw in ("top-left", "top-right")
 
-    # Bottom-right: flip_x
+    def corner_flips(want_fx, want_fy):
+        return (want_fx ^ base_fx, want_fy ^ base_fy)
+
+    bl_fx, bl_fy = corner_flips(False, False)
+    br_fx, br_fy = corner_flips(True,  False)
+    tl_fx, tl_fy = corner_flips(False, True)
+    tr_fx, tr_fy = corner_flips(True,  True)
+
+    contours += place(corner_orn, corner_w, corner_h,
+                      origin_x=frame_x0, origin_y=frame_y0,
+                      flip_x=bl_fx, flip_y=bl_fy)
     contours += place(corner_orn, corner_w, corner_h,
                       origin_x=frame_x1 - corner_w, origin_y=frame_y0,
-                      flip_x=True)
-
-    # Top-left: flip_y
+                      flip_x=br_fx, flip_y=br_fy)
     contours += place(corner_orn, corner_w, corner_h,
                       origin_x=frame_x0, origin_y=frame_y1 - corner_h,
-                      flip_y=True)
-
-    # Top-right: flip_x + flip_y
+                      flip_x=tl_fx, flip_y=tl_fy)
     contours += place(corner_orn, corner_w, corner_h,
                       origin_x=frame_x1 - corner_w, origin_y=frame_y1 - corner_h,
-                      flip_x=True, flip_y=True)
+                      flip_x=tr_fx, flip_y=tr_fy)
 
     # === EDGES ===
     # Gap between corners along each axis
@@ -137,11 +149,12 @@ def build_frame(
                                      n_tiles=cfg.tile_h)
         else:
             contours += place(edge_orn, gap_x, edge_h,
-                              origin_x=frame_x0 + corner_w, origin_y=frame_y0)
+                              origin_x=frame_x0 + corner_w, origin_y=frame_y0,
+                              flip_y=cfg.edge_flip_y)
             contours += place(edge_orn, gap_x, edge_h,
                               origin_x=frame_x0 + corner_w,
                               origin_y=frame_y1 - edge_h,
-                              flip_y=True)
+                              flip_y=not cfg.edge_flip_y)
 
     if gap_y > 0:
         if cfg.tile and cfg.tile_v != 0:

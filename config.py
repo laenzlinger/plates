@@ -172,8 +172,10 @@ class FrameFeature:
     corner_size: float | None = None
     edge_thickness: float | None = None
     tile: bool = False
-    tile_h: int | None = None     # tiles on top/bottom (None = auto)
-    tile_v: int | None = None     # tiles on left/right (None = auto)
+    tile_h: int | None = None
+    tile_v: int | None = None
+    corner_raw: str = "bottom-left"  # which corner the raw file represents
+    edge_flip_y: bool = False        # flip edge ornament vertically
     strategy: str = "vcarve"
 
 
@@ -260,6 +262,8 @@ def _load_feature(raw: dict) -> Feature:
             tile=bool(raw.get("tile", False)),
             tile_h=int(raw["tile_h"]) if "tile_h" in raw else None,
             tile_v=int(raw["tile_v"]) if "tile_v" in raw else None,
+            corner_raw=raw.get("corner_raw", "bottom-left"),
+            edge_flip_y=bool(raw.get("edge_flip_y", False)),
             strategy=raw.get("strategy", "vcarve"),
         )
     else:

@@ -23,10 +23,11 @@ tool:
 
 features:
   - type: frame
-    corner: 33
-    edge: 87
+    corner: 41
+    edge: 80
     margin: 4.0
     corner_size: 40.0
+    corner_raw: top-left
     tile: true
     tile_v: 0             # scaled from 2mm
 
