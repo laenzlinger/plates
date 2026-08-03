@@ -27,7 +27,7 @@ features:
     edge: 87
     margin: 4.0
     tile: true
-    tile_v: 1     # one centred tile on left and right sides             # scaled from 2mm
+    tile_v: 0     # no tiles on left and right sides             # scaled from 2mm
 
   - type: text
     text: "Black&White Chocolate"

@@ -144,7 +144,7 @@ def build_frame(
                               flip_y=True)
 
     if gap_y > 0:
-        if cfg.tile:
+        if cfg.tile and cfg.tile_v != 0:
             contours += _tile_edge_v(edge_orn, edge_v_w, gap_y,
                                      x0=frame_x0, y0=frame_y0 + corner_h,
                                      n_tiles=cfg.tile_v)
@@ -152,7 +152,7 @@ def build_frame(
                                      x0=frame_x1 - edge_v_w,
                                      y0=frame_y0 + corner_h,
                                      n_tiles=cfg.tile_v)
-        else:
+        elif not cfg.tile:
             # Vertical: rotate edge 90° CCW by swapping X/Y in placement
             contours += _place_edge_v(edge_orn, edge_v_w, gap_y,
                                       x0=frame_x0, y0=frame_y0 + corner_h)
