@@ -108,25 +108,42 @@ def _emit_centerline(
     boundary: shapely.geometry.base.BaseGeometry,
     min_segment_length: float = 0.05,
 ):
-    """Walk the centerline and emit G-code with depth varying by local width."""
+    """Walk the centerline and emit G-code with depth varying by local width.
+
+    Between close segments (< safe_traverse_dist): short retract to retract_z.
+    Between far segments: full lift to safe_z.
+    """
     t = gc.tool
+    safe_traverse_dist = t.safe_z * 2  # use short retract within this distance
 
     geoms = list(centerline.geoms) if hasattr(centerline, "geoms") else [centerline]
+    segs = [g for g in geoms if len(list(g.coords)) >= 2 and g.length >= min_segment_length]
 
-    for seg in geoms:
+    for idx, seg in enumerate(segs):
         coords = list(seg.coords)
-        if len(coords) < 2:
-            continue
-
-        # Filter very short segments (often noise at cusps)
-        length = seg.length
-        if length < min_segment_length:
-            continue
-
-        # Rapid to start of segment
         x0, y0 = coords[0]
-        gc.rapid_xy(x0, y0)
-        gc.rapid_z(t.retract_z)
+
+        if idx == 0:
+            # First segment: full safe lift and position
+            gc.rapid_xy(x0, y0)
+        else:
+            # Measure gap from end of previous segment to start of this one
+            prev_end = list(segs[idx - 1].coords)[-1]
+            dist = math.hypot(x0 - prev_end[0], y0 - prev_end[1])
+
+            if dist < safe_traverse_dist:
+                # Short retract only — no full safe lift
+                gc.emit(f"G0 Z{t.retract_z:.3f}")
+                gc._current_z = t.retract_z
+                gc.emit(f"G0 X{x0:.3f} Y{y0:.3f}")
+            else:
+                # Far away — full safe lift
+                gc.safe_lift()
+                gc.emit(f"G0 X{x0:.3f} Y{y0:.3f}")
+
+        # Descend to first cut point
+        gc.emit(f"G0 Z{t.retract_z:.3f}")
+        gc._current_z = t.retract_z
 
         prev_z: float | None = None
 
@@ -136,16 +153,16 @@ def _emit_centerline(
             z = -depth
 
             if prev_z is None:
-                # First point: plunge at feed_z rate
                 gc.feed_z(z, f=t.feeds_z)
             else:
-                # Subsequent points: combined XYZ move
                 if abs(z - prev_z) > 0.001:
                     gc.feed_xyz(x, y, z)
                 else:
                     gc.feed_xy(x, y)
             prev_z = z
 
+    # Final lift at end of all segments
+    if segs:
         gc.safe_lift()
 
 
