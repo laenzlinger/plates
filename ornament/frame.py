@@ -209,6 +209,13 @@ def _tile_edge_h(
         return []
     scale = height_mm / orn.height if orn.height > 0 else 1.0
     piece_w = orn.width * scale
+
+    # If a single tile is wider than the gap, scale it down to fit
+    if piece_w > gap_mm:
+        scale = gap_mm / orn.width
+        piece_w = gap_mm
+        height_mm = orn.height * scale
+
     n = max(1, int(gap_mm / piece_w))
     total = n * piece_w
     offset = (gap_mm - total) / 2.0  # centre the tiles
@@ -232,6 +239,13 @@ def _tile_edge_v(
         return []
     scale = width_mm / orn.height if orn.height > 0 else 1.0
     piece_h = orn.width * scale
+
+    # If a single tile is taller than the gap, scale it down to fit
+    if piece_h > gap_mm:
+        scale = gap_mm / orn.width
+        piece_h = gap_mm
+        width_mm = orn.height * scale
+
     n = max(1, int(gap_mm / piece_h))
     total = n * piece_h
     offset = (gap_mm - total) / 2.0
