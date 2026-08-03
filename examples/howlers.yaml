@@ -14,7 +14,7 @@ plate:
 tool:
   vbit_angle: 60
   vbit_depth_max: 1.5
-  end_mill_dia: 3.0
+  end_mill_dia: 4.0        # shank diameter
   vcarve_densify: 0.5      # centerline accuracy in mm
   vcarve_min_branch: 2.0   # prune ornament branches shorter than 2mm
 
