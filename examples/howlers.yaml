@@ -24,12 +24,15 @@ tool:
 features:
   - type: frame
     corner: 41
+    edge: 85
     margin: 4.0
     corner_size: 50.0
     corner_raw: top-left
-    tile: false
-    tile_h: 0
-    tile_v: 0             # scaled from 2mm
+    tile: true
+    tile_h: 1
+    tile_v: 0
+    edge_thickness: 4.0
+    edge_flip_y: true
 
   - type: text
     text: "Black&White Chocolate"
