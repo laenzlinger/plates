@@ -100,25 +100,54 @@ def generate_gcode(conf: cfg.Config, layouts: dict) -> str:
     return gc.output()
 
 
-def swap_xy_gcode(gcode: str) -> str:
-    """Swap X and Y coordinates in all G-code moves.
+def swap_xy_gcode(gcode: str, plate_width: float) -> str:
+    """Rotate G-code 90° CCW: new_X = old_Y, new_Y = plate_width - old_X.
 
     Used when mounting the plate with long axis along machine Y.
-    Transforms: X{val} → Y{val}, Y{val} → X{val}
-    Also swaps I/J arc offsets.
+    G53 machine-coordinate moves are not transformed.
     """
     import re
+
     result = []
     for line in gcode.splitlines():
         if line.startswith("(") or not line.strip() or "G53" in line:
             result.append(line)
             continue
-        def swap(m):
-            axis = m.group(1).upper()
-            val = m.group(2)
-            swapped = {"X": "Y", "Y": "X", "I": "J", "J": "I"}.get(axis, axis)
-            return swapped + val
-        line = re.sub(r"([XIJYxyij])([+-]?\d+\.?\d*)", swap, line)
+        # Skip the final park move — it should stay at origin
+        if line.strip() in ("G0 X0 Y0", "G0 Y0 X0"):
+            result.append(line)
+            continue
+
+        # Extract all X and Y values from the line
+        x_match = re.search(r"X([+-]?\d+\.?\d*)", line)
+        y_match = re.search(r"Y([+-]?\d+\.?\d*)", line)
+
+        if x_match or y_match:
+            old_x = float(x_match.group(1)) if x_match else None
+            old_y = float(y_match.group(1)) if y_match else None
+
+            # Apply rotation: new_X = old_Y, new_Y = plate_width - old_X
+            if old_x is not None and old_y is not None:
+                new_x, new_y = old_y, plate_width - old_x
+                line = re.sub(r"X[+-]?\d+\.?\d*", f"X{new_x:.3f}", line)
+                line = re.sub(r"Y[+-]?\d+\.?\d*", f"Y{new_y:.3f}", line)
+            elif old_x is not None:
+                new_y = plate_width - old_x
+                line = re.sub(r"X[+-]?\d+\.?\d*", f"Y{new_y:.3f}", line)
+            elif old_y is not None:
+                new_x = old_y
+                line = re.sub(r"Y[+-]?\d+\.?\d*", f"X{new_x:.3f}", line)
+
+        # Swap I/J arc offsets (rotation only, no mirror needed for offsets)
+        if "I" in line or "J" in line:
+            i_match = re.search(r"I([+-]?\d+\.?\d*)", line)
+            j_match = re.search(r"J([+-]?\d+\.?\d*)", line)
+            if i_match and j_match:
+                old_i, old_j = float(i_match.group(1)), float(j_match.group(1))
+                # 90° CCW: new_I = old_J, new_J = -old_I
+                line = re.sub(r"I[+-]?\d+\.?\d*", f"I{old_j:.3f}", line)
+                line = re.sub(r"J[+-]?\d+\.?\d*", f"J{-old_i:.3f}", line)
+
         result.append(line)
     return "\n".join(result)
 
@@ -172,8 +201,8 @@ def main():
         print("Generating G-code...")
         gcode = generate_gcode(conf, layouts)
         if conf.plate.swap_xy:
-            gcode = swap_xy_gcode(gcode)
-            print("  X/Y swapped (long axis along machine Y)")
+            gcode = swap_xy_gcode(gcode, conf.plate.width)
+            print("  X/Y rotated 90° CCW (long axis along machine Y)")
         errors = validate_gcode(gcode)
         if errors:
             print("G-code validation errors:", file=sys.stderr)
