@@ -63,6 +63,9 @@ def contours_to_polygon(contours: list[Contour]) -> Polygon | MultiPolygon | Non
             p = Polygon(pts)
             if not p.is_valid:
                 p = p.buffer(0)
+            if not p.is_valid:
+                import shapely
+                p = shapely.make_valid(p)
             if p.is_valid and p.area > 1e-6:
                 polys.append(p)
         except Exception:
