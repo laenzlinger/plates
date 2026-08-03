@@ -1,12 +1,13 @@
-# B&W Chocolate Howlers — vintage band name plate
+# Black&White Chocolate Howlers — vintage band name plate
 #
-# Inspired by the band's musical world: New Orleans, 1920s New York,
-# French chanson. Heavy Victorian frame, classic serif-style layout.
+# Fonts from the band's website (howlers.ch):
+#   FancyPantsNF  — custom display font used for the band name
+#   Josefin Sans Bold — heading font
 #
-# Plate: 160x80mm, wood — suitable for a gig backdrop or instrument case
+# Plate: 180x80mm, wood
 
 plate:
-  width: 160.0
+  width: 180.0
   height: 80.0
   material: wood
 
@@ -16,38 +17,38 @@ tool:
   end_mill_dia: 3.0
 
 features:
-  # Ornamental frame — heavy baroque corners, dense leaf edge
+  # Ornamental frame — heavy acanthus corners, bold leaf edge
   - type: frame
-    corner: 33      # full acanthus corner
-    edge: 89        # bold leaf edge
+    corner: 33
+    edge: 89
     margin: 2.0
 
-  # Top line: "B&W CHOCOLATE"
+  # "Black&White Chocolate" in FancyPantsNF (the website's display font)
   - type: text
-    text: "B&W CHOCOLATE"
-    x: 80.0
-    y: 57.0
+    text: "Black&White Chocolate"
+    x: 90.0
+    y: 55.0
     align: center
-    font: /usr/share/fonts/TTF/Roboto-Bold.ttf
-    size: 7.0
+    font: fonts/FancyPantsNF.otf
+    size: 9.0
     strategy: vcarve
 
-  # Main title: "HOWLERS"
+  # "HOWLERS" large, also in FancyPantsNF
   - type: text
     text: "HOWLERS"
-    x: 80.0
-    y: 36.0
+    x: 90.0
+    y: 33.0
     align: center
-    font: /usr/share/fonts/TTF/Roboto-Bold.ttf
-    size: 14.0
+    font: fonts/FancyPantsNF.otf
+    size: 16.0
     strategy: vcarve
 
-  # Subtitle: "Blues · Ragtime · Swing · Chanson"
+  # Subtitle in Josefin Sans Bold (the website's heading font)
   - type: text
     text: "Blues  Ragtime  Swing  Chanson"
-    x: 80.0
-    y: 20.0
+    x: 90.0
+    y: 17.0
     align: center
-    font: /usr/share/fonts/TTF/Roboto-Bold.ttf
+    font: fonts/JosefinSans-Bold.ttf
     size: 4.5
     strategy: vcarve
