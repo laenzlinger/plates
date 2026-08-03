@@ -201,7 +201,8 @@ def pocket_vcarve_text(
 
     # === TOOL CHANGE ===
     gc.safe_lift()
-    gc.emit("G0 X0 Y0")
+    gc.emit("G53 G0 Z0")           # retract to machine Z home
+    gc.emit(f"G53 G0 X{gc.tool.tool_change_x:.0f} Y{gc.tool.tool_change_y:.0f}")
     gc.emit("M5")
     gc.emit("M6 T2")
     gc.emit("M0 (Install V-bit, run Z touch-off macro, then resume)")

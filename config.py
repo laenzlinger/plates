@@ -105,6 +105,9 @@ class ToolConfig:
     # Medial axis V-carve tuning
     vcarve_densify: float = -1.0    # centerline densify_distance (-1 = auto)
     vcarve_min_branch: float = -1.0 # centerline min_branch_length (-1 = auto)
+    # Tool change position (machine coordinates)
+    tool_change_x: float = 110.0
+    tool_change_y: float = 5.0
 
     @property
     def tool_radius(self):
@@ -203,6 +206,8 @@ def _load_tool(raw: dict, material: str) -> ToolConfig:
         feeds_z=feeds.get("z", defaults["feeds_z"]),
         vcarve_densify=t.get("vcarve_densify", -1.0),
         vcarve_min_branch=t.get("vcarve_min_branch", -1.0),
+        tool_change_x=t.get("tool_change_x", 110.0),
+        tool_change_y=t.get("tool_change_y", 5.0),
     )
 
 
