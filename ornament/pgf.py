@@ -31,6 +31,8 @@ from layout import Contour
 # Matches a number including optional sign and decimal point
 _NUM = r"[+-]?\d+(?:\.\d*)?"
 _TOKEN = re.compile(rf"\\([rimlcos])|({_NUM})")
+# Bare bbox line: "  0 0 454 15" with no leading backslash command
+_BARE_BBOX = re.compile(rf"^\s*({_NUM})\s+({_NUM})\s+({_NUM})\s+({_NUM})\s*$")
 
 
 @dataclass
@@ -53,6 +55,17 @@ class PgfOrnament:
 
 def parse(text: str) -> PgfOrnament:
     """Parse pgf ornament text into a PgfOrnament."""
+    # Handle bare bbox line (no \\r prefix) on the first non-empty line
+    lines = text.splitlines()
+    bare_bbox = None
+    for line in lines:
+        if not line.strip():
+            continue
+        m = _BARE_BBOX.match(line)
+        if m:
+            bare_bbox = tuple(float(m.group(i)) for i in range(1, 5))
+        break  # only check first non-empty line
+
     tokens = _tokenize(text)
     it = iter(tokens)
 
@@ -60,8 +73,18 @@ def parse(text: str) -> PgfOrnament:
         return float(next(it))
 
     x_min = y_min = x_max = y_max = 0.0
+    has_bbox = bare_bbox is not None
+    if has_bbox:
+        x_min, y_min, x_max, y_max = bare_bbox
+
     contours: list[Contour] = []
     current: Contour = []
+    all_x: list[float] = []
+    all_y: list[float] = []
+
+    def record(x, y):
+        all_x.append(x)
+        all_y.append(y)
 
     def flush():
         nonlocal current
@@ -72,25 +95,35 @@ def parse(text: str) -> PgfOrnament:
     for tok in it:
         if tok == "r":
             x_min, y_min, x_max, y_max = num(), num(), num(), num()
+            has_bbox = True
         elif tok == "i":
-            pass  # begin marker
+            pass
         elif tok == "m":
             flush()
             x, y = num(), num()
+            record(x, y)
             current = [("move", [(x, y)])]
         elif tok == "l":
             x, y = num(), num()
+            record(x, y)
             current.append(("line", [(x, y)]))
         elif tok == "c":
             x1, y1, x2, y2, x, y = num(), num(), num(), num(), num(), num()
+            record(x1, y1); record(x2, y2); record(x, y)
             current.append(("curve", [(x1, y1), (x2, y2), (x, y)]))
         elif tok == "o":
             current.append(("close", []))
             flush()
         elif tok == "s":
-            flush()  # stroke / end
+            flush()
 
     flush()
+
+    # Fall back to computing bbox from path coordinates
+    if not has_bbox and all_x:
+        x_min, y_min = min(all_x), min(all_y)
+        x_max, y_max = max(all_x), max(all_y)
+
     return PgfOrnament(x_min=x_min, y_min=y_min, x_max=x_max, y_max=y_max,
                        contours=contours)
 

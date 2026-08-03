@@ -120,6 +120,24 @@ class TestPgfParser:
         seg_type, pts = orn.contours[0][0]
         assert pts[0] == pytest.approx((-5.0, -5.0))
 
+    def test_bare_bbox_no_backslash_r(self):
+        """Some pgf files have bbox as '  0 0 205 205' with no \\r prefix."""
+        pgf = " 0 0 205 205\n\\i\n\\m 0 0\n\\l 205 0\n\\o\n\\s"
+        orn = parse(pgf)
+        assert orn.width == pytest.approx(205.0)
+        assert orn.height == pytest.approx(205.0)
+
+    def test_no_bbox_falls_back_to_path_extents(self):
+        """Some pgf files have no bbox line at all — compute from path coords."""
+        pgf = "\\m 10 5\n\\l 80 5\n\\l 80 75\n\\l 10 75\n\\o\n\\s"
+        orn = parse(pgf)
+        assert orn.x_min == pytest.approx(10.0)
+        assert orn.y_min == pytest.approx(5.0)
+        assert orn.x_max == pytest.approx(80.0)
+        assert orn.y_max == pytest.approx(75.0)
+        assert orn.width == pytest.approx(70.0)
+        assert orn.height == pytest.approx(70.0)
+
 
 # === PLACE ===
 
