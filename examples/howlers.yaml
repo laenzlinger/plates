@@ -24,7 +24,7 @@ tool:
 features:
   - type: frame
     corner: 33
-    edge: 89
+    edge: 87
     margin: 4.0             # scaled from 2mm
 
   - type: text
