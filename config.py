@@ -128,9 +128,11 @@ class TextFeature:
     y: float = 0.0
     align: Literal["left", "center", "right"] = "center"
     font: str = ""
-    size: float = 8.0               # cap height mm
+    size: float = 8.0
     strategy: Literal["vcarve", "pocket", "outline", "pocket_vcarve"] = "vcarve"
-    depth: float = 0.5              # pocket depth (for pocket / pocket_vcarve)
+    depth: float = 0.5
+    vcarve_densify: float | None = None    # override tool-level setting
+    vcarve_min_branch: float | None = None # override tool-level setting
 
 
 @dataclass
@@ -229,6 +231,8 @@ def _load_feature(raw: dict) -> Feature:
             size=float(raw.get("size", 8.0)),
             strategy=raw.get("strategy", "vcarve"),
             depth=float(raw.get("depth", 0.5)),
+            vcarve_densify=float(raw["vcarve_densify"]) if "vcarve_densify" in raw else None,
+            vcarve_min_branch=float(raw["vcarve_min_branch"]) if "vcarve_min_branch" in raw else None,
         )
     elif ftype == "rect":
         return RectFeature(

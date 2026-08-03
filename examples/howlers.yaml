@@ -64,3 +64,4 @@ features:
     font: fonts/JosefinSans-Bold.ttf
     size: 8.4               # 70% of 12mm
     strategy: vcarve
+    vcarve_min_branch: 0.5  # fine detail for small text

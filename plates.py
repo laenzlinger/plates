@@ -26,11 +26,14 @@ from config import (
     TextFeature,
 )
 
-def _vcarve_kwargs(tool: cfg.ToolConfig) -> dict:
-    return dict(
-        densify_distance=tool.vcarve_densify,
-        min_branch_length=tool.vcarve_min_branch,
-    )
+def _vcarve_kwargs(tool: cfg.ToolConfig, feat=None) -> dict:
+    densify = tool.vcarve_densify
+    min_branch = tool.vcarve_min_branch
+    if feat is not None and hasattr(feat, 'vcarve_densify') and feat.vcarve_densify is not None:
+        densify = feat.vcarve_densify
+    if feat is not None and hasattr(feat, 'vcarve_min_branch') and feat.vcarve_min_branch is not None:
+        min_branch = feat.vcarve_min_branch
+    return dict(densify_distance=densify, min_branch_length=min_branch)
 
 
 def generate_gcode(conf: cfg.Config, layouts: dict) -> str:
@@ -38,16 +41,17 @@ def generate_gcode(conf: cfg.Config, layouts: dict) -> str:
     gc = GCode(conf.tool)
     plate_name = conf.source_path.stem if conf.source_path else "plate"
     gc.header(f"Plate: {plate_name}", conf.plate.material)
-    kw = _vcarve_kwargs(conf.tool)
 
     for i, feat in enumerate(conf.features):
         label = f"feature[{i}]"
+        kw = _vcarve_kwargs(conf.tool, feat)
 
         if isinstance(feat, cfg.TextFeature):
             layout = layouts.get(i)
             if layout is None:
                 print(f"  WARNING: skipping text feature[{i}] '{feat.text}' (no layout)", file=sys.stderr)
                 continue
+            kw = _vcarve_kwargs(conf.tool, feat)
             if feat.strategy == "pocket_vcarve":
                 pocket.pocket_vcarve_text(gc, layout, feat.depth, label=feat.text, **kw)
             elif feat.strategy == "vcarve":
