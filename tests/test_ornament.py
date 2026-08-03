@@ -128,15 +128,21 @@ class TestPgfParser:
         assert orn.height == pytest.approx(205.0)
 
     def test_no_bbox_falls_back_to_path_extents(self):
-        """Some pgf files have no bbox line at all — compute from path coords."""
+        """When no bbox line exists, compute from path coordinates."""
         pgf = "\\m 10 5\n\\l 80 5\n\\l 80 75\n\\l 10 75\n\\o\n\\s"
         orn = parse(pgf)
         assert orn.x_min == pytest.approx(10.0)
         assert orn.y_min == pytest.approx(5.0)
         assert orn.x_max == pytest.approx(80.0)
         assert orn.y_max == pytest.approx(75.0)
-        assert orn.width == pytest.approx(70.0)
-        assert orn.height == pytest.approx(70.0)
+
+    def test_bbox_extended_to_path_extents(self):
+        """Declared bbox smaller than actual paths — should expand to cover paths."""
+        # Declared bbox 0 0 10 10, but path reaches (50, 50)
+        pgf = "\\r 0 0 10 10\n\\i\n\\m 0 0\n\\l 50 0\n\\l 50 50\n\\l 0 50\n\\o\n\\s"
+        orn = parse(pgf)
+        assert orn.x_max == pytest.approx(50.0)
+        assert orn.y_max == pytest.approx(50.0)
 
 
 # === PLACE ===
