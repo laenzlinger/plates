@@ -20,6 +20,7 @@ from toolpath.common import GCode
 from toolpath import pocket, vcarve
 from config import (
     CircleFeature,
+    FrameFeature,
     LineFeature,
     RectFeature,
     TextFeature,
@@ -59,6 +60,23 @@ def generate_gcode(conf: cfg.Config, layouts: dict) -> str:
 
         elif isinstance(feat, LineFeature):
             vcarve.vcarve_line(gc, feat, label=label)
+
+        elif isinstance(feat, FrameFeature):
+            from ornament.frame import FrameConfig, build_frame
+            fc = FrameConfig(
+                corner=feat.corner,
+                edge=feat.edge,
+                margin=feat.margin,
+                corner_size=feat.corner_size,
+                edge_thickness=feat.edge_thickness,
+                tile=feat.tile,
+            )
+            print(f"  Fetching ornaments {feat.corner} + {feat.edge} from CTAN (cached after first run)...")
+            frame_contours = build_frame(conf.plate.width, conf.plate.height, fc)
+            gc.comment(f"Frame: corner={feat.corner} edge={feat.edge} margin={feat.margin}mm")
+            vcarve.vcarve_contours(gc, frame_contours,
+                                   depth=conf.tool.vbit_depth_max,
+                                   label=label)
 
     gc.footer()
     return gc.output()

@@ -1,0 +1,39 @@
+# Framed label — classic Victorian style
+# 120x60mm wood plate with ornamental border and centred text
+
+plate:
+  width: 120.0
+  height: 60.0
+  material: wood
+
+tool:
+  vbit_angle: 60
+  vbit_depth_max: 1.2
+  end_mill_dia: 3.0
+
+features:
+  # Ornamental frame: corner 61 + edge 88 (classic Victorian)
+  - type: frame
+    corner: 61
+    edge: 88
+    margin: 2.0       # mm from plate edge
+
+  # Main text centred in plate
+  - type: text
+    text: "PEDALBOARD"
+    x: 60.0
+    y: 36.0
+    align: center
+    font: /usr/share/fonts/TTF/Roboto-Bold.ttf
+    size: 10.0
+    strategy: vcarve
+
+  # Subtitle
+  - type: text
+    text: "handmade"
+    x: 60.0
+    y: 20.0
+    align: center
+    font: /usr/share/fonts/TTF/Roboto-Bold.ttf
+    size: 5.0
+    strategy: vcarve

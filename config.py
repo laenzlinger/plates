@@ -157,7 +157,19 @@ class LineFeature:
     strategy: Literal["vcarve"] = "vcarve"
 
 
-Feature = TextFeature | RectFeature | CircleFeature | LineFeature
+@dataclass
+class FrameFeature:
+    type: str = "frame"
+    corner: int = 61          # vectorian corner ornament number
+    edge: int = 88            # vectorian edge ornament number
+    margin: float = 3.0       # mm from plate edge
+    corner_size: float | None = None   # mm, None = auto
+    edge_thickness: float | None = None  # mm, None = auto
+    tile: bool = False        # tile edge pieces vs stretch
+    strategy: str = "vcarve"
+
+
+Feature = TextFeature | RectFeature | CircleFeature | LineFeature | FrameFeature
 
 
 @dataclass
@@ -225,6 +237,16 @@ def _load_feature(raw: dict) -> Feature:
             y1=float(raw["y1"]),
             x2=float(raw["x2"]),
             y2=float(raw["y2"]),
+        )
+    elif ftype == "frame":
+        return FrameFeature(
+            corner=int(raw.get("corner", 61)),
+            edge=int(raw.get("edge", 88)),
+            margin=float(raw.get("margin", 3.0)),
+            corner_size=float(raw["corner_size"]) if "corner_size" in raw else None,
+            edge_thickness=float(raw["edge_thickness"]) if "edge_thickness" in raw else None,
+            tile=bool(raw.get("tile", False)),
+            strategy=raw.get("strategy", "vcarve"),
         )
     else:
         raise ValueError(f"Unknown feature type: {ftype!r}")

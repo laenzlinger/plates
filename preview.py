@@ -15,7 +15,7 @@ from pathlib import Path
 import svgwrite
 from svgwrite import mm as svgmm
 
-from config import CircleFeature, Config, LineFeature, RectFeature, TextFeature
+from config import CircleFeature, Config, FrameFeature, LineFeature, RectFeature, TextFeature
 from layout import TextLayout, resolve_text
 from toolpath.vcarve import contour_to_polyline
 
@@ -122,6 +122,35 @@ def generate(config: Config, layouts: dict, output_path: str | Path):
                 stroke=COLOR_FEATURE,
                 stroke_width=0.5,
             ))
+
+        elif isinstance(feat, FrameFeature):
+            from ornament.frame import FrameConfig, build_frame
+            from toolpath.vcarve import contour_to_polyline
+            try:
+                fc = FrameConfig(
+                    corner=feat.corner, edge=feat.edge,
+                    margin=feat.margin, corner_size=feat.corner_size,
+                    edge_thickness=feat.edge_thickness, tile=feat.tile,
+                )
+                frame_contours = build_frame(p.width, p.height, fc)
+                paths = []
+                for contour in frame_contours:
+                    pts = contour_to_polyline(contour)
+                    if len(pts) < 2:
+                        continue
+                    d = [f"M {pts[0][0]:.3f} {h - pts[0][1]:.3f}"]
+                    for px, py in pts[1:]:
+                        d.append(f"L {px:.3f} {h - py:.3f}")
+                    paths.append(" ".join(d))
+                if paths:
+                    dwg.add(dwg.path(
+                        d=" ".join(paths),
+                        fill=COLOR_FEATURE,
+                        fill_rule="evenodd",
+                        stroke="none",
+                    ))
+            except Exception as e:
+                print(f"  WARNING: frame preview failed: {e}")
 
     dwg.save()
 

@@ -9,16 +9,19 @@ generate: ## Generate G-code and SVG preview for all examples
 	@mkdir -p $(OUT)
 	python3 plates.py examples/label.yaml --output-dir $(OUT)
 	python3 plates.py examples/panel.yaml --output-dir $(OUT)
+	python3 plates.py examples/framed-label.yaml --output-dir $(OUT)
 
 preview: ## Generate SVG previews only (fast, no toolpath computation)
 	@mkdir -p $(OUT)
 	python3 plates.py examples/label.yaml --output-dir $(OUT) --preview-only
 	python3 plates.py examples/panel.yaml --output-dir $(OUT) --preview-only
+	python3 plates.py examples/framed-label.yaml --output-dir $(OUT) --preview-only
 
 gcode: ## Generate G-code only for all examples
 	@mkdir -p $(OUT)
 	python3 plates.py examples/label.yaml --output-dir $(OUT) --gcode-only
 	python3 plates.py examples/panel.yaml --output-dir $(OUT) --gcode-only
+	python3 plates.py examples/framed-label.yaml --output-dir $(OUT) --gcode-only
 
 lint: ## Run ruff linter
 	ruff check .
