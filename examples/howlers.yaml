@@ -1,0 +1,53 @@
+# B&W Chocolate Howlers — vintage band name plate
+#
+# Inspired by the band's musical world: New Orleans, 1920s New York,
+# French chanson. Heavy Victorian frame, classic serif-style layout.
+#
+# Plate: 160x80mm, wood — suitable for a gig backdrop or instrument case
+
+plate:
+  width: 160.0
+  height: 80.0
+  material: wood
+
+tool:
+  vbit_angle: 60
+  vbit_depth_max: 1.5
+  end_mill_dia: 3.0
+
+features:
+  # Ornamental frame — heavy baroque corners, dense leaf edge
+  - type: frame
+    corner: 33      # full acanthus corner
+    edge: 89        # bold leaf edge
+    margin: 2.0
+
+  # Top line: "B&W CHOCOLATE"
+  - type: text
+    text: "B&W CHOCOLATE"
+    x: 80.0
+    y: 57.0
+    align: center
+    font: /usr/share/fonts/TTF/Roboto-Bold.ttf
+    size: 7.0
+    strategy: vcarve
+
+  # Main title: "HOWLERS"
+  - type: text
+    text: "HOWLERS"
+    x: 80.0
+    y: 36.0
+    align: center
+    font: /usr/share/fonts/TTF/Roboto-Bold.ttf
+    size: 14.0
+    strategy: vcarve
+
+  # Subtitle: "Blues · Ragtime · Swing · Chanson"
+  - type: text
+    text: "Blues  Ragtime  Swing  Chanson"
+    x: 80.0
+    y: 20.0
+    align: center
+    font: /usr/share/fonts/TTF/Roboto-Bold.ttf
+    size: 4.5
+    strategy: vcarve
