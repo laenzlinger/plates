@@ -55,5 +55,5 @@ features:
     y: 34.0
     align: center
     font: fonts/JosefinSans-Bold.ttf
-    size: 12.0              # increased from 9mm for better bit engagement
+    size: 8.4               # 70% of 12mm
     strategy: vcarve
