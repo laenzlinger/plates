@@ -26,8 +26,9 @@ features:
     corner: 33
     edge: 87
     margin: 4.0
+    corner_size: 40.0
     tile: true
-    tile_v: 0     # no tiles on left and right sides             # scaled from 2mm
+    tile_v: 0             # scaled from 2mm
 
   - type: text
     text: "Black&White Chocolate"
@@ -42,7 +43,7 @@ features:
   - type: text
     text: "HOWLERS"
     x: 180.0
-    y: 66.0
+    y: 73.0
     align: center
     font: fonts/FancyPantsNF.otf
     size: 32.0              # scaled from 16mm
