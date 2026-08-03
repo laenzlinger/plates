@@ -3,7 +3,7 @@
 OUT := ./out
 
 install: ## Install dependencies into venv
-	pip install -e .
+	pip install -e ".[dev]"
 
 generate: ## Generate G-code and SVG preview for all examples
 	@mkdir -p $(OUT)
@@ -22,6 +22,12 @@ gcode: ## Generate G-code only for all examples
 
 lint: ## Run ruff linter
 	ruff check .
+
+test: ## Run unit tests
+	pytest
+
+cov: ## Run tests with coverage report
+	pytest --cov=. --cov-report=term-missing --ignore=tests
 
 fmt: ## Format code with ruff
 	ruff format .
