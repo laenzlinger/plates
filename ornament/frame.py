@@ -45,6 +45,8 @@ class FrameConfig:
     corner_size: float | None = None        # mm — corner piece size (None = auto)
     edge_thickness: float | None = None     # mm — edge piece height (None = auto)
     tile: bool = False                      # tile edge pieces vs stretch
+    tile_h: int | None = None               # number of tiles on top/bottom (None = auto)
+    tile_v: int | None = None               # number of tiles on left/right (None = auto)
     strategy: Literal["vcarve"] = "vcarve"
 
 
@@ -126,14 +128,14 @@ def build_frame(
 
     if gap_x > 0:
         if cfg.tile:
-            # Tile: repeat at natural size, centred
             contours += _tile_edge_h(edge_orn, edge_h, gap_x,
-                                     x0=frame_x0 + corner_w, y0=frame_y0)
+                                     x0=frame_x0 + corner_w, y0=frame_y0,
+                                     n_tiles=cfg.tile_h)
             contours += _tile_edge_h(edge_orn, edge_h, gap_x,
                                      x0=frame_x0 + corner_w,
-                                     y0=frame_y1 - edge_h)
+                                     y0=frame_y1 - edge_h,
+                                     n_tiles=cfg.tile_h)
         else:
-            # Stretch: single piece scaled to fill gap
             contours += place(edge_orn, gap_x, edge_h,
                               origin_x=frame_x0 + corner_w, origin_y=frame_y0)
             contours += place(edge_orn, gap_x, edge_h,
@@ -144,10 +146,12 @@ def build_frame(
     if gap_y > 0:
         if cfg.tile:
             contours += _tile_edge_v(edge_orn, edge_v_w, gap_y,
-                                     x0=frame_x0, y0=frame_y0 + corner_h)
+                                     x0=frame_x0, y0=frame_y0 + corner_h,
+                                     n_tiles=cfg.tile_v)
             contours += _tile_edge_v(edge_orn, edge_v_w, gap_y,
                                      x0=frame_x1 - edge_v_w,
-                                     y0=frame_y0 + corner_h)
+                                     y0=frame_y0 + corner_h,
+                                     n_tiles=cfg.tile_v)
         else:
             # Vertical: rotate edge 90° CCW by swapping X/Y in placement
             contours += _place_edge_v(edge_orn, edge_v_w, gap_y,
@@ -203,6 +207,7 @@ def _tile_edge_h(
     gap_mm: float,
     x0: float,
     y0: float,
+    n_tiles: int | None = None,
 ) -> list[Contour]:
     """Tile horizontal edge pieces across gap_mm, centred."""
     if orn.width == 0:
@@ -210,15 +215,16 @@ def _tile_edge_h(
     scale = height_mm / orn.height if orn.height > 0 else 1.0
     piece_w = orn.width * scale
 
-    # If a single tile is wider than the gap, scale it down to fit
     if piece_w > gap_mm:
         scale = gap_mm / orn.width
         piece_w = gap_mm
         height_mm = orn.height * scale
 
-    n = max(1, int(gap_mm / piece_w))
-    total = n * piece_w
-    offset = (gap_mm - total) / 2.0  # centre the tiles
+    n = n_tiles if n_tiles is not None else max(1, int(gap_mm / piece_w))
+    # Scale piece to fit exactly n tiles across the gap
+    piece_w = gap_mm / n
+    height_mm = orn.height * (piece_w / orn.width)
+    offset = 0.0
 
     contours = []
     for i in range(n):
@@ -233,6 +239,7 @@ def _tile_edge_v(
     gap_mm: float,
     x0: float,
     y0: float,
+    n_tiles: int | None = None,
 ) -> list[Contour]:
     """Tile vertical edge pieces across gap_mm, centred."""
     if orn.height == 0:
@@ -240,15 +247,16 @@ def _tile_edge_v(
     scale = width_mm / orn.height if orn.height > 0 else 1.0
     piece_h = orn.width * scale
 
-    # If a single tile is taller than the gap, scale it down to fit
     if piece_h > gap_mm:
         scale = gap_mm / orn.width
         piece_h = gap_mm
         width_mm = orn.height * scale
 
-    n = max(1, int(gap_mm / piece_h))
-    total = n * piece_h
-    offset = (gap_mm - total) / 2.0
+    n = n_tiles if n_tiles is not None else max(1, int(gap_mm / piece_h))
+    # Scale piece to fit exactly n tiles across the gap
+    piece_h = gap_mm / n
+    width_mm = orn.height * (piece_h / orn.width)
+    offset = 0.0
 
     contours = []
     for i in range(n):

@@ -166,12 +166,14 @@ class LineFeature:
 @dataclass
 class FrameFeature:
     type: str = "frame"
-    corner: int = 61          # vectorian corner ornament number
-    edge: int = 88            # vectorian edge ornament number
-    margin: float = 3.0       # mm from plate edge
-    corner_size: float | None = None   # mm, None = auto
-    edge_thickness: float | None = None  # mm, None = auto
-    tile: bool = False        # tile edge pieces vs stretch
+    corner: int = 61
+    edge: int = 88
+    margin: float = 3.0
+    corner_size: float | None = None
+    edge_thickness: float | None = None
+    tile: bool = False
+    tile_h: int | None = None     # tiles on top/bottom (None = auto)
+    tile_v: int | None = None     # tiles on left/right (None = auto)
     strategy: str = "vcarve"
 
 
@@ -256,6 +258,8 @@ def _load_feature(raw: dict) -> Feature:
             corner_size=float(raw["corner_size"]) if "corner_size" in raw else None,
             edge_thickness=float(raw["edge_thickness"]) if "edge_thickness" in raw else None,
             tile=bool(raw.get("tile", False)),
+            tile_h=int(raw["tile_h"]) if "tile_h" in raw else None,
+            tile_v=int(raw["tile_v"]) if "tile_v" in raw else None,
             strategy=raw.get("strategy", "vcarve"),
         )
     else:
