@@ -131,6 +131,37 @@ def _scale_contours(contours: list[Contour], scale: float, dx: float, dy: float)
     return result
 
 
+def _get_glyph_contours(glyph_set, glyph_name: str) -> list[Contour]:
+    """Draw a glyph and return its contours, decomposing composites."""
+    from fontTools.pens.recordingPen import RecordingPen
+
+    glyph = glyph_set[glyph_name]
+    pen = RecordingPen()
+    glyph.draw(pen)
+
+    ops = [op for op, _ in pen.value]
+    if "addComponent" in ops:
+        # Composite glyph — decompose each component manually
+        contours = []
+        for op, args in pen.value:
+            if op == "addComponent":
+                comp_name, transform = args
+                comp_contours = _get_glyph_contours(glyph_set, comp_name)
+                # Apply component transform (xx, yx, xy, yy, dx, dy)
+                xx, yx, xy, yy, dx, dy = transform
+                def apply_transform(pt, xx=xx, yx=yx, xy=xy, yy=yy, dx=dx, dy=dy):
+                    x, y = pt
+                    return (xx * x + xy * y + dx, yx * x + yy * y + dy)
+                for contour in comp_contours:
+                    new: Contour = []
+                    for seg_type, pts in contour:
+                        new.append((seg_type, [apply_transform(p) for p in pts]))
+                    contours.append(new)
+        return contours
+
+    return _recording_to_contours(pen.value)
+
+
 def resolve_text(feat: TextFeature) -> TextLayout:
     """Extract glyph outlines from TTF and scale to requested cap height."""
     if not feat.font:
@@ -152,7 +183,6 @@ def resolve_text(feat: TextFeature) -> TextLayout:
     for char in feat.text:
         cp = ord(char)
         if cp == 32:  # space
-            # Use advance width of space glyph
             space_name = cmap.get(cp)
             if space_name and space_name in glyph_set:
                 adv = glyph_set[space_name].width
@@ -166,9 +196,7 @@ def resolve_text(feat: TextFeature) -> TextLayout:
             continue
         glyph = glyph_set[glyph_name]
 
-        pen = RecordingPen()
-        glyph.draw(pen)
-        contours = _recording_to_contours(pen.value)
+        contours = _get_glyph_contours(glyph_set, glyph_name)
 
         outline = GlyphOutline(
             contours=contours,
