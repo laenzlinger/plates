@@ -20,7 +20,7 @@ tool:
 
 features:
   - type: frame
-    corner: 4
+    corner: 3
     collection: han
     edge: 85
     edge_collection: vectorian
