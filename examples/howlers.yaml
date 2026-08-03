@@ -4,83 +4,54 @@
 #   FancyPantsNF  — custom display font used for the band name
 #   Josefin Sans Bold — heading font
 #
-# Plate: 360x160mm (2x scale, rotated 90° = portrait), wood
+# Plate: 360x160mm landscape (original 180x80mm scaled 2x)
+# Mount with long axis along machine Y (front-to-back).
 # Fits machine: X=160mm (<220mm travel), Y=360mm (<380mm travel)
-#
-# Text sizes constrained by plate width (160mm inner ~152mm).
-# Vertical space used generously.
+# Set G54 origin at front-left corner of stock.
 
 plate:
-  width: 160.0
-  height: 360.0
+  width: 360.0
+  height: 160.0
   material: wood
 
 tool:
   vbit_angle: 60
-  vbit_depth_max: 3.0      # deeper cuts for larger ornaments
-  end_mill_dia: 4.0        # shank diameter
-  vcarve_densify: 0.5      # centerline accuracy in mm
+  vbit_depth_max: 3.0      # 2x scale → 2x depth
+  end_mill_dia: 4.0
+  vcarve_densify: 0.5
   vcarve_min_branch: 4.0   # scaled from 2mm
 
 features:
-  # Ornamental frame — heavy acanthus corners, bold leaf edge
   - type: frame
     corner: 33
     edge: 89
-    margin: 4.0
+    margin: 4.0             # scaled from 2mm
 
-  # "Black&White Chocolate" in FancyPantsNF
   - type: text
     text: "Black&White Chocolate"
-    x: 80.0
-    y: 270.0
+    x: 180.0
+    y: 114.0
     align: center
     font: fonts/FancyPantsNF.otf
-    size: 7.0
-    strategy: vcarve
+    size: 14.0              # scaled from 7mm
+    strategy: pocket_vcarve
+    depth: 1.5              # pocket depth with end mill
 
-  # Decorative divider line
-  - type: line
-    x1: 20.0
-    y1: 248.0
-    x2: 140.0
-    y2: 248.0
-    strategy: vcarve
-
-  # "HOWLERS" — maximum size that fits the width
   - type: text
     text: "HOWLERS"
-    x: 80.0
-    y: 180.0
+    x: 180.0
+    y: 66.0
     align: center
     font: fonts/FancyPantsNF.otf
-    size: 16.0
-    strategy: vcarve
+    size: 32.0              # scaled from 16mm
+    strategy: pocket_vcarve
+    depth: 2.0              # pocket depth with end mill
 
-  # Decorative divider line
-  - type: line
-    x1: 20.0
-    y1: 112.0
-    x2: 140.0
-    y2: 112.0
-    strategy: vcarve
-
-  # Subtitle
   - type: text
     text: "Blues  Ragtime  Swing  Chanson"
-    x: 80.0
-    y: 78.0
+    x: 180.0
+    y: 34.0
     align: center
     font: fonts/JosefinSans-Bold.ttf
-    size: 4.5
-    strategy: vcarve
-
-  # Website
-  - type: text
-    text: "www.howlers.ch"
-    x: 80.0
-    y: 40.0
-    align: center
-    font: fonts/JosefinSans-Bold.ttf
-    size: 4.5
+    size: 12.0              # increased from 9mm for better bit engagement
     strategy: vcarve

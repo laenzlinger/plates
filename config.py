@@ -125,8 +125,8 @@ class TextFeature:
     align: Literal["left", "center", "right"] = "center"
     font: str = ""
     size: float = 8.0               # cap height mm
-    strategy: Literal["vcarve", "pocket"] = "vcarve"
-    depth: float = 0.5              # pocket depth (ignored for vcarve)
+    strategy: Literal["vcarve", "pocket", "outline", "pocket_vcarve"] = "vcarve"
+    depth: float = 0.5              # pocket depth (for pocket / pocket_vcarve)
 
 
 @dataclass

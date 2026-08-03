@@ -168,3 +168,55 @@ def _pocket_polygon(gc: GCode, poly: Polygon, depth: float):
         for x, y in coords[1:]:
             gc.feed_xy(x, y)
         gc.safe_lift()
+
+
+
+def pocket_vcarve_text(
+    gc: GCode,
+    layout: TextLayout,
+    depth: float,
+    label: str = "text",
+    densify_distance: float = -1,
+    min_branch_length: float = -1,
+):
+    """Pocket + V-carve text in a single file with a tool change.
+
+    Pass 1 (end mill): pocket clears all material inside glyphs to depth.
+    M6 T1 tool change: operator swaps to V-bit and sets Z with touch-off macro.
+    Pass 2 (V-bit):    medial axis V-carve adds crisp tapered walls.
+    """
+    from toolpath.vcarve_medial import contours_to_polygon, vcarve_medial_contours
+
+    # === PASS 1: POCKET ===
+    gc.comment(f"Pocket pass: {label} depth={depth}mm end mill")
+    for outline, _ in layout.glyphs:
+        poly = contours_to_polygon(outline.contours)
+        if poly is None:
+            continue
+        geoms = list(poly.geoms) if isinstance(poly, MultiPolygon) else [poly]
+        for geom in geoms:
+            if geom.is_empty or geom.area < 1e-6:
+                continue
+            _pocket_polygon(gc, geom, depth)
+
+    # === TOOL CHANGE ===
+    gc.safe_lift()
+    gc.emit("G0 X0 Y0")
+    gc.emit("M5")
+    gc.emit("M6 T2")
+    gc.emit("M0 (Install V-bit, run Z touch-off macro, then resume)")
+    gc.emit(f"M3 S{gc.tool.spindle_rpm}")
+    gc.emit("G4 P2")
+    gc.emit()
+
+    # === PASS 2: V-CARVE ===
+    gc.comment(f"V-carve pass: {label}")
+    for outline, _ in layout.glyphs:
+        if not outline.contours:
+            continue
+        vcarve_medial_contours(
+            gc, outline.contours,
+            label="",
+            densify_distance=densify_distance,
+            min_branch_length=min_branch_length,
+        )
