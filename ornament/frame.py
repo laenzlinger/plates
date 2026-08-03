@@ -135,10 +135,10 @@ def build_frame(
 
     # === EDGES ===
     # Gap between corners along each axis
-    gap_x = frame_w - 2 * corner_w   # available width for horizontal edges
-    gap_y = frame_h - 2 * corner_h   # available height for vertical edges
+    gap_x = frame_w - 2 * corner_w
+    gap_y = frame_h - 2 * corner_h
 
-    if gap_x > 0:
+    if gap_x > 0 and cfg.tile_h != 0:
         if cfg.tile:
             contours += _tile_edge_h(edge_orn, edge_h, gap_x,
                                      x0=frame_x0 + corner_w, y0=frame_y0,
@@ -156,8 +156,8 @@ def build_frame(
                               origin_y=frame_y1 - edge_h,
                               flip_y=not cfg.edge_flip_y)
 
-    if gap_y > 0:
-        if cfg.tile and cfg.tile_v != 0:
+    if gap_y > 0 and cfg.tile_v != 0:
+        if cfg.tile:
             contours += _tile_edge_v(edge_orn, edge_v_w, gap_y,
                                      x0=frame_x0, y0=frame_y0 + corner_h,
                                      n_tiles=cfg.tile_v)
@@ -165,8 +165,7 @@ def build_frame(
                                      x0=frame_x1 - edge_v_w,
                                      y0=frame_y0 + corner_h,
                                      n_tiles=cfg.tile_v)
-        elif not cfg.tile:
-            # Vertical: rotate edge 90° CCW by swapping X/Y in placement
+        else:
             contours += _place_edge_v(edge_orn, edge_v_w, gap_y,
                                       x0=frame_x0, y0=frame_y0 + corner_h)
             contours += _place_edge_v(edge_orn, edge_v_w, gap_y,

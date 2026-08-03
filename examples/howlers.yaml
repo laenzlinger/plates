@@ -24,11 +24,11 @@ tool:
 features:
   - type: frame
     corner: 41
-    edge: 80
     margin: 4.0
     corner_size: 40.0
     corner_raw: top-left
-    tile: true
+    tile: false
+    tile_h: 0
     tile_v: 0             # scaled from 2mm
 
   - type: text
