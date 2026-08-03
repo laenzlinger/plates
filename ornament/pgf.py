@@ -119,13 +119,19 @@ def parse(text: str) -> PgfOrnament:
 
     flush()
 
-    # Use path extents if they're larger than declared bbox (some ornaments
-    # have decorative elements outside the declared bounding box)
+    # Always extend bbox to cover actual path extents.
+    # If no bbox was declared, compute entirely from path coords.
     if all_x:
-        x_min = min(x_min, min(all_x))
-        y_min = min(y_min, min(all_y))
-        x_max = max(x_max, max(all_x))
-        y_max = max(y_max, max(all_y))
+        if has_bbox:
+            # Extend declared bbox if paths go beyond it
+            x_min = min(x_min, min(all_x))
+            y_min = min(y_min, min(all_y))
+            x_max = max(x_max, max(all_x))
+            y_max = max(y_max, max(all_y))
+        else:
+            # No declared bbox — use path extents directly
+            x_min, y_min = min(all_x), min(all_y)
+            x_max, y_max = max(all_x), max(all_y)
 
     return PgfOrnament(x_min=x_min, y_min=y_min, x_max=x_max, y_max=y_max,
                        contours=contours)
