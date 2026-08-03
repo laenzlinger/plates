@@ -89,6 +89,7 @@ class PlateConfig:
     height: float
     material: Literal["wood", "alu"]
     border: float = 0.0
+    swap_xy: bool = False   # swap X and Y in G-code output (for long-axis-Y mounting)
 
 
 @dataclass
@@ -288,6 +289,7 @@ def load(path: str | Path) -> Config:
         height=float(p["height"]),
         material=material,
         border=float(p.get("border", 0.0)),
+        swap_xy=bool(p.get("swap_xy", False)),
     )
 
     # Tool

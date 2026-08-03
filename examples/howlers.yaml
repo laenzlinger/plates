@@ -13,6 +13,7 @@ plate:
   width: 360.0
   height: 160.0
   material: wood
+  swap_xy: true    # long axis along machine Y (Y=380mm travel)
 
 tool:
   vbit_angle: 60
@@ -32,7 +33,7 @@ features:
     tile_h: 1
     tile_v: 0
     edge_thickness: 3.0
-    edge_scale: 0.4
+    edge_scale: 0.48
     edge_flip_y: true
 
   - type: text

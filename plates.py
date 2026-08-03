@@ -100,6 +100,29 @@ def generate_gcode(conf: cfg.Config, layouts: dict) -> str:
     return gc.output()
 
 
+def swap_xy_gcode(gcode: str) -> str:
+    """Swap X and Y coordinates in all G-code moves.
+
+    Used when mounting the plate with long axis along machine Y.
+    Transforms: X{val} → Y{val}, Y{val} → X{val}
+    Also swaps I/J arc offsets.
+    """
+    import re
+    result = []
+    for line in gcode.splitlines():
+        if line.startswith("(") or not line.strip() or "G53" in line:
+            result.append(line)
+            continue
+        def swap(m):
+            axis = m.group(1).upper()
+            val = m.group(2)
+            swapped = {"X": "Y", "Y": "X", "I": "J", "J": "I"}.get(axis, axis)
+            return swapped + val
+        line = re.sub(r"([XIJYxyij])([+-]?\d+\.?\d*)", swap, line)
+        result.append(line)
+    return "\n".join(result)
+
+
 def validate_gcode(gcode: str) -> list[str]:
     """Basic G-code validation (grblHAL compatible)."""
     errors = []
@@ -148,6 +171,9 @@ def main():
     if not args.preview_only:
         print("Generating G-code...")
         gcode = generate_gcode(conf, layouts)
+        if conf.plate.swap_xy:
+            gcode = swap_xy_gcode(gcode)
+            print("  X/Y swapped (long axis along machine Y)")
         errors = validate_gcode(gcode)
         if errors:
             print("G-code validation errors:", file=sys.stderr)
