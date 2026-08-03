@@ -86,7 +86,9 @@ def generate_gcode(conf: cfg.Config, layouts: dict) -> str:
         elif isinstance(feat, cfg.FrameFeature):
             from ornament.frame import FrameConfig, build_frame
             fc = FrameConfig(
-                corner=feat.corner, edge=feat.edge, margin=feat.margin,
+                corner=feat.corner, edge=feat.edge,
+                collection=feat.collection,
+                margin=feat.margin,
                 corner_size=feat.corner_size, edge_thickness=feat.edge_thickness,
                 tile=feat.tile, tile_h=feat.tile_h, tile_v=feat.tile_v,
                 corner_raw=feat.corner_raw, edge_flip_y=feat.edge_flip_y,

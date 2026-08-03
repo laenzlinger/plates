@@ -1,22 +1,12 @@
 """
-ornament/catalog.py — Download and cache pgfornament vectorian PGF files.
+ornament/catalog.py — Download and cache pgfornament PGF files.
+
+Supports two collections:
+  vectorian  — 196 Western/Victorian ornaments (default)
+  han        — 78 Chinese/East Asian ornaments
 
 Files are downloaded from CTAN on first use and cached in
 ~/.cache/plates/ornaments/. No internet required after first run.
-
-Also provides metadata: which ornaments work well as corners vs edges,
-and their natural orientation (corner = bottom-left by convention).
-
-Corner convention in pgfornament:
-  The raw file is the bottom-left corner.
-  Rotations produce the other three:
-    bottom-right: flip_x=True
-    top-left:     flip_y=True
-    top-right:    flip_x=True, flip_y=True
-
-Edge convention:
-  Horizontal edge (bottom/top): raw file, stretched in X.
-  Vertical edge (left/right): rotate 90° CCW.
 """
 
 from __future__ import annotations
@@ -26,16 +16,13 @@ from pathlib import Path
 
 from ornament.pgf import PgfOrnament, parse_file
 
-CTAN_BASE = "https://mirrors.ctan.org/macros/latex/contrib/tkz/pgfornament/generic/vectorian"
+CTAN_BASE     = "https://mirrors.ctan.org/macros/latex/contrib/tkz/pgfornament/generic/vectorian"
+CTAN_HAN_BASE = "https://mirrors.ctan.org/macros/latex/contrib/tkz/pgfornament/generic/pgfhan"
 CACHE_DIR = Path.home() / ".cache" / "plates" / "ornaments"
 
 # === ORNAMENT METADATA ===
-# Curated list of ornaments suitable for frames.
-# aspect: approximate w/h ratio of the raw file (for UI hints).
-# These are all from the vectorian set (1–196).
 
 CORNERS = {
-    # num: description
     6:   "simple floral corner",
     14:  "leaf spray corner",
     31:  "simple acanthus corner",
@@ -54,7 +41,6 @@ CORNERS = {
 }
 
 EDGES = {
-    # num: description
     46:  "simple straight rule",
     47:  "dotted rule",
     48:  "ornate rule",
@@ -73,28 +59,32 @@ EDGES = {
     89:  "bold leaf edge",
 }
 
-# Default frame style: corner 61 + edge 88 (classic Victorian look)
 DEFAULT_CORNER = 61
 DEFAULT_EDGE = 88
 
 
-def cache_path(num: int) -> Path:
+def cache_path(num: int, collection: str = "vectorian") -> Path:
+    if collection == "han":
+        return CACHE_DIR / f"pgfhan{num}.pgf"
     return CACHE_DIR / f"vectorian{num}.pgf"
 
 
-def fetch(num: int) -> Path:
+def fetch(num: int, collection: str = "vectorian") -> Path:
     """Return local path to ornament PGF file, downloading if needed."""
-    path = cache_path(num)
+    path = cache_path(num, collection)
     if path.exists():
         return path
 
     CACHE_DIR.mkdir(parents=True, exist_ok=True)
-    url = f"{CTAN_BASE}/vectorian{num}.pgf"
+    if collection == "han":
+        url = f"{CTAN_HAN_BASE}/pgfhan{num}.pgf"
+    else:
+        url = f"{CTAN_BASE}/vectorian{num}.pgf"
     try:
         urllib.request.urlretrieve(url, path)
     except Exception as e:
         raise RuntimeError(
-            f"Could not download ornament {num} from CTAN: {e}\n"
+            f"Could not download ornament {collection}/{num} from CTAN: {e}\n"
             f"URL: {url}\n"
             f"Check your internet connection or manually place the file at:\n"
             f"  {path}"
@@ -102,12 +92,12 @@ def fetch(num: int) -> Path:
     return path
 
 
-def get(num: int) -> PgfOrnament:
-    """Return parsed PgfOrnament for the given vectorian number."""
-    return parse_file(fetch(num))
+def get(num: int, collection: str = "vectorian") -> PgfOrnament:
+    """Return parsed PgfOrnament for the given ornament number and collection."""
+    return parse_file(fetch(num, collection))
 
 
-def prefetch(corner: int, edge: int):
+def prefetch(corner: int, edge: int, collection: str = "vectorian"):
     """Pre-download both ornaments needed for a frame."""
-    fetch(corner)
-    fetch(edge)
+    fetch(corner, collection)
+    fetch(edge, collection)

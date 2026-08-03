@@ -41,16 +41,16 @@ class FrameConfig:
     """All parameters for a frame feature."""
     corner: int = catalog.DEFAULT_CORNER
     edge: int = catalog.DEFAULT_EDGE
+    collection: str = "vectorian"    # vectorian | han
     margin: float = 3.0
     corner_size: float | None = None
     edge_thickness: float | None = None
     tile: bool = False
     tile_h: int | None = None
     tile_v: int | None = None
-    corner_raw: str = "bottom-left"  # which corner the raw file represents:
-                                     # "bottom-left" | "top-left" | "bottom-right" | "top-right"
-    edge_flip_y: bool = False        # flip edge ornament vertically
-    edge_scale: float = 1.0          # scale edge tile to this fraction of the gap (0.4 = 40% of gap)
+    corner_raw: str = "bottom-left"
+    edge_flip_y: bool = False
+    edge_scale: float = 1.0
     strategy: Literal["vcarve"] = "vcarve"
 
 
@@ -64,8 +64,8 @@ def build_frame(
     Coordinate system: X right, Y up, origin = bottom-left of plate.
     """
     # Load ornaments
-    corner_orn = catalog.get(cfg.corner)
-    edge_orn = catalog.get(cfg.edge)
+    corner_orn = catalog.get(cfg.corner, cfg.collection)
+    edge_orn = catalog.get(cfg.edge, cfg.collection)
 
     m = cfg.margin
 

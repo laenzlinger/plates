@@ -129,6 +129,7 @@ def generate(config: Config, layouts: dict, output_path: str | Path):
             try:
                 fc = FrameConfig(
                     corner=feat.corner, edge=feat.edge,
+                    collection=feat.collection,
                     margin=feat.margin, corner_size=feat.corner_size,
                     edge_thickness=feat.edge_thickness, tile=feat.tile,
                     tile_h=feat.tile_h, tile_v=feat.tile_v,
