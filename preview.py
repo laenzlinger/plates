@@ -172,7 +172,7 @@ def _draw_text(dwg, layout: TextLayout, flip_y: float):
     dwg.add(dwg.path(
         d=combined,
         fill=COLOR_FEATURE,
-        fill_rule="evenodd",
+        fill_rule="nonzero",
         stroke="none",
     ))
 
