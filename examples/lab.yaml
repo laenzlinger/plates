@@ -7,7 +7,7 @@
 
 plate:
   width: 210.0
-  height: 100.0
+  height: 85.0
   material: wood
   swap_xy: true
 
@@ -35,7 +35,7 @@ features:
   - type: text
     text: "Christof's Lab"
     x: 105.0
-    y: 62.0
+    y: 50.0
     align: center
     font: fonts/Caveat-Regular.ttf
     size: 16.0
