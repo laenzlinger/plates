@@ -9,7 +9,6 @@ Focuses on the classes of bugs found in the pedalboard-case git history:
   - Spring pass at final depth after helical/spiral cuts
 """
 
-import math
 import re
 
 import pytest
@@ -23,7 +22,6 @@ from toolpath.pocket import (
     profile_rect,
 )
 from toolpath.vcarve import vcarve_line
-
 
 # === HELPERS ===
 
@@ -429,7 +427,6 @@ class TestRoundedRectPolygon:
 
     def test_all_points_within_bounding_box(self):
         """Every point must lie within the rectangle bounding box."""
-        import math
         x, y, w, h = 2.0, 3.0, 20.0, 8.0
         for sharp in ("top-left", "top-right", "bottom-left", "bottom-right"):
             from toolpath.vcarve import _rounded_rect_polygon
@@ -442,7 +439,6 @@ class TestRoundedRectPolygon:
 
     def test_rounded_corners_are_not_at_bbox_corners(self):
         """Rounded corners must not reach the exact bbox corner."""
-        import math
         from toolpath.vcarve import _rounded_rect_polygon
         r = 3.0
         pts = _rounded_rect_polygon(0.0, 0.0, 20.0, 8.0, "bottom-left", r)

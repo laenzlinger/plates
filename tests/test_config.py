@@ -7,22 +7,17 @@ import textwrap
 from pathlib import Path
 
 import pytest
-import yaml
 
 from config import (
-    CircleFeature,
-    Config,
-    LineFeature,
     MATERIAL_DEFAULTS,
-    PlateConfig,
+    CircleFeature,
+    LineFeature,
     RectFeature,
     TextFeature,
-    ToolConfig,
-    load,
     _load_feature,
     _load_tool,
+    load,
 )
-
 
 # === FIXTURES ===
 

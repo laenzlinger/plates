@@ -9,16 +9,21 @@ Output is a standalone SVG suitable for browser preview or
 conversion to PDF with rsvg-convert.
 """
 
-import math
 from pathlib import Path
 
 import svgwrite
-from svgwrite import mm as svgmm
 
-from config import CircleFeature, Config, FrameFeature, LineFeature, RectFeature, RoundedRectFeature, TextFeature
+from config import (
+    CircleFeature,
+    Config,
+    FrameFeature,
+    LineFeature,
+    RectFeature,
+    RoundedRectFeature,
+    TextFeature,
+)
 from layout import TextLayout, resolve_text
 from toolpath.vcarve import contour_to_polyline
-
 
 # === COLORS ===
 COLOR_PLATE       = "#d4c5a9"   # wood / light metal tone
@@ -37,7 +42,6 @@ def _contour_to_svg_path(contour, flip_y: float) -> str:
 
     flip_y: plate height — used to flip Y axis (SVG Y down, CNC Y up).
     """
-    from toolpath.vcarve import contour_to_polyline
     pts = contour_to_polyline(contour)
     if len(pts) < 2:
         return ""

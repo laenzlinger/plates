@@ -9,13 +9,11 @@ pocket:  remove material inside a shape to a given depth.
 
 import math
 
-from shapely.geometry import LinearRing, MultiPolygon, Point, Polygon
-from shapely.ops import unary_union
+from shapely.geometry import MultiPolygon, Point, Polygon
 
-from config import CircleFeature, RectFeature, ToolConfig
+from config import CircleFeature, RectFeature
 from layout import TextLayout
 from toolpath.common import GCode
-
 
 # === PROFILE CUTS ===
 
@@ -135,8 +133,7 @@ def _pocket_polygon(gc: GCode, poly: Polygon, depth: float):
 
     for pass_idx in range(n_passes):
         cut_z = -(pass_idx + 1) * t.depth_per_pass
-        if cut_z < -depth:
-            cut_z = -depth
+        cut_z = max(cut_z, -depth)
 
         # Cut from inside out (better chip clearing)
         for poly_offset in reversed(offsets):

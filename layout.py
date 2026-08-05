@@ -9,24 +9,20 @@ Coordinate system: X right, Y up, origin bottom-left of plate.
 Z=0 = top surface of stock, Z negative = into material.
 """
 
-import math
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any
-
-from config import (
-    CircleFeature,
-    Config,
-    Feature,
-    LineFeature,
-    RectFeature,
-    TextFeature,
-)
 
 # fonttools
 from fontTools.pens.recordingPen import RecordingPen
 from fontTools.ttLib import TTFont
 
+from config import (
+    CircleFeature,
+    Feature,
+    LineFeature,
+    RectFeature,
+    TextFeature,
+)
 
 # === BOUNDING BOX ===
 
@@ -133,7 +129,6 @@ def _scale_contours(contours: list[Contour], scale: float, dx: float, dy: float)
 
 def _get_glyph_contours(glyph_set, glyph_name: str) -> list[Contour]:
     """Draw a glyph and return its contours, decomposing composites."""
-    from fontTools.pens.recordingPen import RecordingPen
 
     glyph = glyph_set[glyph_name]
     pen = RecordingPen()

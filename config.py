@@ -369,9 +369,9 @@ def _validate_feature_bounds(feat: Feature, plate: PlateConfig, idx: int):
             warn(f"y={feat.y} outside plate bounds")
     elif isinstance(feat, RectFeature):
         if feat.x + feat.width > plate.width:
-            warn(f"rect extends beyond plate width")
+            warn("rect extends beyond plate width")
         if feat.y + feat.height > plate.height:
-            warn(f"rect extends beyond plate height")
+            warn("rect extends beyond plate height")
     elif isinstance(feat, RoundedRectFeature):
         # rounded_rect can be oriented in either axis — check against the larger
         # plate dimension to avoid false positives for boxes near the back/top edge
@@ -383,6 +383,6 @@ def _validate_feature_bounds(feat: Feature, plate: PlateConfig, idx: int):
     elif isinstance(feat, CircleFeature):
         r = feat.diameter / 2
         if feat.x - r < 0 or feat.x + r > plate.width:
-            warn(f"circle extends beyond plate width")
+            warn("circle extends beyond plate width")
         if feat.y - r < 0 or feat.y + r > plate.height:
-            warn(f"circle extends beyond plate height")
+            warn("circle extends beyond plate height")

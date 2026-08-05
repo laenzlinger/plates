@@ -15,7 +15,6 @@ import math
 import re
 
 import pytest
-from shapely.geometry import Polygon, Point
 
 from config import CircleFeature, LineFeature, RectFeature, ToolConfig
 from layout import Contour
@@ -29,7 +28,6 @@ from toolpath.vcarve_medial import (
     vcarve_medial_rect,
     vcarve_medial_text,
 )
-
 
 # === HELPERS ===
 
@@ -190,7 +188,6 @@ class TestVcarveMedialContours:
     def test_z_varies_not_constant(self):
         """For a non-uniform polygon, Z should vary along the centreline."""
         # L-shape: different widths in different parts
-        from toolpath.vcarve import contour_to_polyline
         l_pts = [(0,0),(4,0),(4,3),(2,3),(2,6),(0,6),(0,0)]
         contour: Contour = [("move", [l_pts[0]])] + [("line", [p]) for p in l_pts[1:]] + [("close", [])]
         tool = make_tool(vbit_depth_max=5.0)
@@ -301,11 +298,10 @@ class TestVcarveMedialText:
     FONT = "/usr/share/fonts/TTF/Roboto-Bold.ttf"
 
     def test_text_produces_gcode(self):
-        from layout import resolve_text
         from config import TextFeature as TF
+        from layout import resolve_text
         feat = TF(text="AB", x=50.0, y=25.0, align="center",
                   font=self.FONT, size=10.0)
-        from layout import resolve_text
         layout = resolve_text(feat)
         tool = make_tool()
         gc = GCode(tool)
@@ -313,8 +309,8 @@ class TestVcarveMedialText:
         assert any("G1" in l for l in gc.lines)
 
     def test_text_z_within_max_depth(self):
-        from layout import resolve_text
         from config import TextFeature as TF
+        from layout import resolve_text
         feat = TF(text="H", x=50.0, y=25.0, align="center",
                   font=self.FONT, size=10.0)
         layout = resolve_text(feat)
@@ -325,8 +321,8 @@ class TestVcarveMedialText:
         assert all(z >= -1.501 for z in z_vals)
 
     def test_text_no_unsafe_rapids(self):
-        from layout import resolve_text
         from config import TextFeature as TF
+        from layout import resolve_text
         feat = TF(text="M", x=50.0, y=25.0, align="center",
                   font=self.FONT, size=10.0)
         layout = resolve_text(feat)
@@ -337,8 +333,8 @@ class TestVcarveMedialText:
 
     def test_text_z_varies(self):
         """V-carve depth should vary — wide strokes deeper than narrow."""
-        from layout import resolve_text
         from config import TextFeature as TF
+        from layout import resolve_text
         feat = TF(text="O", x=50.0, y=25.0, align="center",
                   font=self.FONT, size=12.0)
         layout = resolve_text(feat)

@@ -5,12 +5,10 @@ Uses a small hand-crafted PGF string rather than downloading from CTAN,
 so tests run offline.
 """
 
-import math
 import pytest
 
-from ornament.pgf import PgfOrnament, parse, place
 from ornament.frame import FrameConfig, build_frame
-
+from ornament.pgf import parse, place
 
 # === SAMPLE PGF CONTENT ===
 # A minimal ornament: square with a diagonal, bounding box 0 0 100 100

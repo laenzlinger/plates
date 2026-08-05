@@ -7,7 +7,6 @@ Key bugs caught from git history:
   - wrong origin in center vs corner mode
 """
 
-import math
 
 import pytest
 
@@ -19,14 +18,11 @@ from config import (
 )
 from layout import (
     BBox,
-    GlyphOutline,
-    TextLayout,
     _scale_contours,
     feature_bbox,
     resolve_text,
 )
 from toolpath.vcarve import contour_to_polyline
-
 
 FONT = "/usr/share/fonts/TTF/Roboto-Bold.ttf"
 

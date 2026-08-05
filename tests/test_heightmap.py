@@ -18,7 +18,6 @@ Coverage:
 """
 
 import json
-import math
 import re
 import tempfile
 from pathlib import Path
@@ -28,9 +27,8 @@ import pytest
 from config import LineFeature, RectFeature, ToolConfig
 from toolpath.common import GCode
 from toolpath.heightmap import HeightMap, HeightMapGCode
-from toolpath.vcarve import vcarve_line
 from toolpath.pocket import profile_rect
-
+from toolpath.vcarve import vcarve_line
 
 # === HELPERS ===
 
@@ -487,8 +485,7 @@ class TestHeightMapIntegration:
 
     def test_generate_gcode_with_heightmap(self):
         """generate_gcode passes heightmap through to emitter correctly."""
-        from config import Config, PlateConfig
-        from config import _load_tool
+        from config import Config, PlateConfig, _load_tool
         from plates import generate_gcode
 
         offset = 0.07

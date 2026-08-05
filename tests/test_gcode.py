@@ -11,10 +11,7 @@ Catches the kinds of output bugs that only show up in the final file:
   - Display offset direction (sign)
 """
 
-import textwrap
-from pathlib import Path
 
-import pytest
 
 from config import (
     CircleFeature,
@@ -25,7 +22,6 @@ from config import (
 )
 from plates import generate_gcode, validate_gcode
 from toolpath.common import GCode
-
 
 FONT = "/usr/share/fonts/TTF/Roboto-Bold.ttf"
 
@@ -163,8 +159,7 @@ class TestFullPipeline:
 
     def _make_config(self, features, material="wood"):
         """Build a minimal Config object without loading from YAML."""
-        from config import Config, PlateConfig
-        from config import _load_tool
+        from config import Config, PlateConfig, _load_tool
         plate = PlateConfig(width=100.0, height=50.0, material=material)
         tool = _load_tool({}, material)
         return Config(plate=plate, tool=tool, features=features)

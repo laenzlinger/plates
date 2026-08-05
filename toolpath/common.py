@@ -6,6 +6,7 @@ Coordinates: X right, Y up (standard CNC convention).
 """
 
 import math
+
 from config import ToolConfig
 
 
@@ -105,8 +106,7 @@ class GCode:
 
         for _ in range(n_passes):
             next_z = current_z - t.depth_per_pass
-            if next_z < -total_depth:
-                next_z = -total_depth
+            next_z = max(next_z, -total_depth)
             self.arc_cw(-cut_r, 0, z=next_z)
             current_z = next_z
 
@@ -135,8 +135,7 @@ class GCode:
 
         for _ in range(n_passes):
             next_z = current_z - t.depth_per_pass
-            if next_z < -total_depth:
-                next_z = -total_depth
+            next_z = max(next_z, -total_depth)
             dz = (next_z - current_z) / 4.0
 
             self.feed_xyz(cx + hw, cy - hh, current_z + dz * 1)

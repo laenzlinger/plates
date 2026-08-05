@@ -15,17 +15,9 @@ from pathlib import Path
 
 import config as cfg
 import preview as prev
-from layout import resolve_text
-from toolpath.common import GCode
 from toolpath import pocket, vcarve, vcarve_medial
-from config import (
-    CircleFeature,
-    FrameFeature,
-    LineFeature,
-    RectFeature,
-    RoundedRectFeature,
-    TextFeature,
-)
+from toolpath.common import GCode
+
 
 def _vcarve_kwargs(tool: cfg.ToolConfig, feat=None) -> dict:
     densify = tool.vcarve_densify
@@ -185,7 +177,7 @@ def validate_gcode(gcode: str) -> list[str]:
                 errors.append(f"  line {i}: comment too long ({len(line)} chars)")
             continue
         if not line.isascii():
-            errors.append(f"  line {i}: non-ASCII: {repr(line)}")
+            errors.append(f"  line {i}: non-ASCII: {line!r}")
         if len(line) > 70:
             errors.append(f"  line {i}: line too long ({len(line)} chars): {line[:50]}...")
     return errors

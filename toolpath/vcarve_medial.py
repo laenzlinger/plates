@@ -35,7 +35,6 @@ Additional per-call knobs:
 from __future__ import annotations
 
 import math
-from typing import Sequence
 
 import numpy as np
 import pygeoops
@@ -47,17 +46,15 @@ from shapely.geometry import (
     Point,
     Polygon,
 )
-from shapely.ops import unary_union
 
 from config import CircleFeature, LineFeature, RectFeature, ToolConfig
-from layout import Contour, GlyphOutline, TextLayout
+from layout import Contour, TextLayout
 from toolpath.common import GCode
 from toolpath.vcarve import contour_to_polyline
 
-
 # ── CONTOURS → SHAPELY POLYGON ────────────────────────────────────────────────
 
-def _make_valid_polygon(pts: list) -> "Polygon | None":
+def _make_valid_polygon(pts: list) -> Polygon | None:
     """Build a valid shapely Polygon from a list of points.
 
     Applies make_valid() to repair self-intersections from bezier flattening.

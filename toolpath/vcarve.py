@@ -16,12 +16,10 @@ For a future improvement, a proper straight skeleton / medial axis
 """
 
 import math
-from typing import Iterator
 
-from config import LineFeature, RoundedRectFeature, TextFeature, ToolConfig
-from layout import Contour, GlyphOutline, TextLayout
+from config import LineFeature, RoundedRectFeature, ToolConfig
+from layout import Contour, TextLayout
 from toolpath.common import GCode
-
 
 # === BEZIER FLATTENING ===
 
@@ -84,10 +82,7 @@ def contour_to_polyline(contour: Contour) -> list[tuple[float, float]]:
     current = (0.0, 0.0)
 
     for seg_type, seg_pts in contour:
-        if seg_type == "move":
-            current = seg_pts[0]
-            pts.append(current)
-        elif seg_type == "line":
+        if seg_type == "move" or seg_type == "line":
             current = seg_pts[0]
             pts.append(current)
         elif seg_type == "qcurve":
@@ -278,7 +273,7 @@ def vcarve_rounded_rect(gc: GCode, feat: "RoundedRectFeature", label: str = "rou
     into powder coat / thin material.
     """
     from shapely.geometry import Polygon
-    from toolpath.vcarve_medial import vcarve_medial_contours
+
 
     t = gc.tool
     # Wall thickness that produces max depth at the widest stroke point:

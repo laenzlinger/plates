@@ -27,8 +27,8 @@ outline. Tiling works well for simple rules (46–48).
 """
 
 from __future__ import annotations
-import math
-from dataclasses import dataclass, field
+
+from dataclasses import dataclass
 from typing import Literal
 
 from layout import Contour

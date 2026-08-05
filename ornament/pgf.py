@@ -21,12 +21,12 @@ The caller is responsible for any flipping/rotation/scaling needed.
 """
 
 from __future__ import annotations
+
 import re
 from dataclasses import dataclass
 from pathlib import Path
 
 from layout import Contour
-
 
 # Matches a number including optional sign and decimal point
 _NUM = r"[+-]?\d+(?:\.\d*)?"
