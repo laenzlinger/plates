@@ -15,7 +15,7 @@ from pathlib import Path
 import svgwrite
 from svgwrite import mm as svgmm
 
-from config import CircleFeature, Config, FrameFeature, LineFeature, RectFeature, TextFeature
+from config import CircleFeature, Config, FrameFeature, LineFeature, RectFeature, RoundedRectFeature, TextFeature
 from layout import TextLayout, resolve_text
 from toolpath.vcarve import contour_to_polyline
 
@@ -121,6 +121,24 @@ def generate(config: Config, layouts: dict, output_path: str | Path):
                 end=(feat.x2, h - feat.y2),
                 stroke=COLOR_FEATURE,
                 stroke_width=0.5,
+            ))
+
+        elif isinstance(feat, RoundedRectFeature):
+            from toolpath.vcarve import _rounded_rect_polygon
+            pts = _rounded_rect_polygon(
+                feat.x, feat.y, feat.width, feat.height,
+                feat.sharp_corner, feat.corner_radius,
+            )
+            # Build SVG path (flip Y)
+            d = [f"M {pts[0][0]:.3f} {h - pts[0][1]:.3f}"]
+            for px, py in pts[1:]:
+                d.append(f"L {px:.3f} {h - py:.3f}")
+            d.append("Z")
+            dwg.add(dwg.path(
+                d=" ".join(d),
+                fill="none",
+                stroke=COLOR_FEATURE,
+                stroke_width=0.4,
             ))
 
         elif isinstance(feat, FrameFeature):

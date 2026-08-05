@@ -23,6 +23,7 @@ from config import (
     FrameFeature,
     LineFeature,
     RectFeature,
+    RoundedRectFeature,
     TextFeature,
 )
 
@@ -36,9 +37,21 @@ def _vcarve_kwargs(tool: cfg.ToolConfig, feat=None) -> dict:
     return dict(densify_distance=densify, min_branch_length=min_branch)
 
 
-def generate_gcode(conf: cfg.Config, layouts: dict) -> str:
-    """Generate G-code for all features in the config."""
-    gc = GCode(conf.tool)
+def generate_gcode(conf: cfg.Config, layouts: dict, heightmap=None) -> str:
+    """Generate G-code for all features in the config.
+
+    Args:
+        conf:      Loaded plate config.
+        layouts:   Resolved text layouts keyed by feature index.
+        heightmap: Optional HeightMap instance. When provided, a
+                   HeightMapGCode emitter is used so all cutting moves
+                   are transparently Z-compensated for surface variation.
+    """
+    if heightmap is not None:
+        from toolpath.heightmap import HeightMapGCode
+        gc = HeightMapGCode(conf.tool, heightmap)
+    else:
+        gc = GCode(conf.tool)
     plate_name = conf.source_path.stem if conf.source_path else "plate"
     gc.header(f"Plate: {plate_name}", conf.plate.material)
 
@@ -82,6 +95,9 @@ def generate_gcode(conf: cfg.Config, layouts: dict) -> str:
                 vcarve_medial.vcarve_medial_line(gc, feat, label=label)
             else:
                 vcarve.vcarve_line(gc, feat, label=label)
+
+        elif isinstance(feat, cfg.RoundedRectFeature):
+            vcarve.vcarve_rounded_rect(gc, feat, label=label)
 
         elif isinstance(feat, cfg.FrameFeature):
             from ornament.frame import FrameConfig, build_frame
@@ -188,6 +204,11 @@ def main():
                    help="Only generate SVG preview, skip G-code")
     p.add_argument("--stdout", action="store_true",
                    help="Print G-code to stdout instead of writing to file")
+    p.add_argument("--heightmap", default=None, metavar="FILE",
+                   help="JSON height map file for surface Z compensation. "
+                        "Produced by engrave-setup.py. When supplied, all "
+                        "cutting moves are offset by the interpolated surface "
+                        "height at each XY position.")
     args = p.parse_args()
 
     # Load config
@@ -206,10 +227,22 @@ def main():
     print("Resolving text layouts...")
     layouts = prev.resolve_layouts(conf)
 
+    # Height map (optional)
+    heightmap = None
+    if args.heightmap:
+        from toolpath.heightmap import HeightMap
+        print(f"Loading height map {args.heightmap}...")
+        heightmap = HeightMap.load(args.heightmap)
+        print(f"  Grid: {heightmap.rows}×{heightmap.cols} points "
+              f"({heightmap.x_min:.1f}..{heightmap.x_max:.1f} X, "
+              f"{heightmap.y_min:.1f}..{heightmap.y_max:.1f} Y)")
+        print(f"  Max deviation: {heightmap.max_deviation:.3f}mm  "
+              f"Mean offset: {heightmap.mean_offset:.3f}mm")
+
     # G-code
     if not args.preview_only:
         print("Generating G-code...")
-        gcode = generate_gcode(conf, layouts)
+        gcode = generate_gcode(conf, layouts, heightmap=heightmap)
         if conf.plate.swap_xy:
             gcode = swap_xy_gcode(gcode, conf.plate.width)
             print("  X/Y rotated 90° CCW (long axis along machine Y)")

@@ -18,7 +18,7 @@ For a future improvement, a proper straight skeleton / medial axis
 import math
 from typing import Iterator
 
-from config import LineFeature, TextFeature, ToolConfig
+from config import LineFeature, RoundedRectFeature, TextFeature, ToolConfig
 from layout import Contour, GlyphOutline, TextLayout
 from toolpath.common import GCode
 
@@ -198,3 +198,121 @@ def vcarve_contours(gc: GCode, contours: list[Contour], depth: float, label: str
         for px, py in polyline[1:]:
             gc.feed_xy(px, py)
         gc.safe_lift()
+
+
+
+def _rounded_rect_polygon(
+    x: float, y: float,
+    width: float, height: float,
+    sharp_corner: str,
+    corner_radius: float,
+) -> list[tuple[float, float]]:
+    """Build a rounded-rect outline as a polyline (closed).
+
+    Three corners are rounded with `corner_radius`; the `sharp_corner` is kept
+    at exactly 90°. The outline is approximated with quarter-circle arcs of
+    `N_ARC` segments each.
+
+    Corners in CNC coordinates (X right, Y up, origin bottom-left of rect):
+        bottom-left:  (x,        y)
+        bottom-right: (x+width,  y)
+        top-right:    (x+width,  y+height)
+        top-left:     (x,        y+height)
+    """
+    import math
+
+    N_ARC = 12   # segments per quarter-circle — smooth enough for V-carving
+    r = corner_radius
+    x0, y0 = x, y
+    x1, y1 = x + width, y + height
+
+    def arc(cx, cy, start_angle_deg, pts):
+        """Append a quarter-circle arc (90°) as N_ARC+1 points."""
+        for i in range(N_ARC + 1):
+            angle = math.radians(start_angle_deg + 90.0 * i / N_ARC)
+            pts.append((cx + r * math.cos(angle), cy + r * math.sin(angle)))
+
+    pts: list[tuple[float, float]] = []
+
+    # Walk CCW from bottom-left: BL → BR → TR → TL → close
+    # Each non-sharp corner gets a quarter-circle; sharp corner is a single point.
+
+    # --- Bottom-left corner ---
+    if sharp_corner == "bottom-left":
+        pts.append((x0, y0))
+    else:
+        arc(x0 + r, y0 + r, 180, pts)  # centre at (x0+r, y0+r), start 180° (left)
+
+    # Bottom edge → bottom-right corner
+    if sharp_corner == "bottom-right":
+        pts.append((x1, y0))
+    else:
+        arc(x1 - r, y0 + r, 270, pts)  # centre at (x1-r, y0+r), start 270° (down)
+
+    # Right edge → top-right corner
+    if sharp_corner == "top-right":
+        pts.append((x1, y1))
+    else:
+        arc(x1 - r, y1 - r, 0, pts)    # centre at (x1-r, y1-r), start 0° (right)
+
+    # Top edge → top-left corner
+    if sharp_corner == "top-left":
+        pts.append((x0, y1))
+    else:
+        arc(x0 + r, y1 - r, 90, pts)   # centre at (x0+r, y1-r), start 90° (up)
+
+    # Close back to start
+    pts.append(pts[0])
+    return pts
+
+
+def vcarve_rounded_rect(gc: GCode, feat: "RoundedRectFeature", label: str = "rounded_rect"):
+    """V-carve a rounded rectangle outline using the medial axis.
+
+    Builds a thin-walled polygon (outer outline offset inward by stroke half-width)
+    so the medial axis collapses to the centreline of the wall, giving a clean
+    V-carved outline at a depth proportional to the wall thickness.
+
+    The wall thickness is chosen to give a cut depth equal to vbit_depth_max
+    at the widest point, keeping the engraving visible without cutting too deep
+    into powder coat / thin material.
+    """
+    from shapely.geometry import Polygon
+    from toolpath.vcarve_medial import vcarve_medial_contours
+
+    t = gc.tool
+    # Wall thickness that produces max depth at the widest stroke point:
+    # depth = half_width / tan(half_angle)  =>  half_width = depth * tan(half_angle)
+    import math
+    stroke_half_width = t.vbit_depth_max * math.tan(t.vbit_half_angle)
+    wall = stroke_half_width * 2.0
+
+    outer_pts = _rounded_rect_polygon(
+        feat.x, feat.y, feat.width, feat.height,
+        feat.sharp_corner, feat.corner_radius,
+    )
+    outer = Polygon(outer_pts)
+    if not outer.is_valid:
+        outer = outer.buffer(0)
+
+    inner = outer.buffer(-wall)
+    ring_poly = outer.difference(inner) if not inner.is_empty else outer
+
+    if ring_poly.is_empty or ring_poly.area < 1e-6:
+        return
+
+    gc.comment(f"V-carve rounded_rect: {label} sharp={feat.sharp_corner}")
+
+    # Convert shapely polygon back to contour format expected by vcarve_medial_contours
+    # Use the polygon boundary directly via pygeoops centerline fallback path
+    try:
+        import pygeoops
+        cl = pygeoops.centerline(ring_poly, densify_distance=0.1, min_branch_length=0.3)
+    except Exception:
+        cl = None
+
+    if cl is None or cl.is_empty:
+        return
+
+    from toolpath.vcarve_medial import _emit_centerline
+    _emit_centerline(gc, cl, ring_poly.boundary)
