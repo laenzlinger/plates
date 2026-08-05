@@ -26,7 +26,7 @@ def _vcarve_kwargs(tool: cfg.ToolConfig, feat=None) -> dict:
         densify = feat.vcarve_densify
     if feat is not None and hasattr(feat, 'vcarve_min_branch') and feat.vcarve_min_branch is not None:
         min_branch = feat.vcarve_min_branch
-    return dict(densify_distance=densify, min_branch_length=min_branch)
+    return {'densify_distance': densify, 'min_branch_length': min_branch}
 
 
 def generate_gcode(conf: cfg.Config, layouts: dict, heightmap=None) -> str:
@@ -225,7 +225,7 @@ def main():
         from toolpath.heightmap import HeightMap
         print(f"Loading height map {args.heightmap}...")
         heightmap = HeightMap.load(args.heightmap)
-        print(f"  Grid: {heightmap.rows}×{heightmap.cols} points "
+        print(f"  Grid: {heightmap.rows}x{heightmap.cols} points "
               f"({heightmap.x_min:.1f}..{heightmap.x_max:.1f} X, "
               f"{heightmap.y_min:.1f}..{heightmap.y_max:.1f} Y)")
         print(f"  Max deviation: {heightmap.max_deviation:.3f}mm  "

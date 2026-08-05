@@ -109,7 +109,9 @@ def parse(text: str) -> PgfOrnament:
             current.append(("line", [(x, y)]))
         elif tok == "c":
             x1, y1, x2, y2, x, y = num(), num(), num(), num(), num(), num()
-            record(x1, y1); record(x2, y2); record(x, y)
+            record(x1, y1)
+            record(x2, y2)
+            record(x, y)
             current.append(("curve", [(x1, y1), (x2, y2), (x, y)]))
         elif tok == "o":
             current.append(("close", []))
@@ -209,10 +211,7 @@ def place(
     src_h = ornament.height
 
     scale_x = target_width_mm / src_w if src_w > 0 else 1.0
-    if target_height_mm is not None and src_h > 0:
-        scale_y = target_height_mm / src_h
-    else:
-        scale_y = scale_x
+    scale_y = target_height_mm / src_h if target_height_mm is not None and src_h > 0 else scale_x
 
     # Use uniform scale (preserve aspect) unless both dims are specified
     # For edges we allow non-uniform stretch (scale_x may differ from scale_y)

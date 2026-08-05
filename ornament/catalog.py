@@ -76,10 +76,7 @@ def fetch(num: int, collection: str = "vectorian") -> Path:
         return path
 
     CACHE_DIR.mkdir(parents=True, exist_ok=True)
-    if collection == "han":
-        url = f"{CTAN_HAN_BASE}/pgfhan{num}.pgf"
-    else:
-        url = f"{CTAN_BASE}/vectorian{num}.pgf"
+    url = f"{CTAN_HAN_BASE}/pgfhan{num}.pgf" if collection == "han" else f"{CTAN_BASE}/vectorian{num}.pgf"
     try:
         urllib.request.urlretrieve(url, path)
     except Exception as e:

@@ -35,7 +35,7 @@ def _find_roboto() -> str:
         p = r.stdout.strip()
         if p and Path(p).exists():
             return p
-    except Exception:
+    except (OSError, subprocess.SubprocessError):
         pass
     for candidate in [
         "/usr/share/fonts/TTF/Roboto-Bold.ttf",

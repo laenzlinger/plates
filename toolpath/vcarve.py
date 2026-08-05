@@ -97,10 +97,7 @@ def contour_to_polyline(contour: Contour) -> list[tuple[float, float]]:
                 prev = current
                 for i in range(len(seg_pts) - 1):
                     cp = seg_pts[i]
-                    if i < len(seg_pts) - 2:
-                        next_on = _lerp(cp, seg_pts[i + 1], 0.5)
-                    else:
-                        next_on = seg_pts[-1]
+                    next_on = _lerp(cp, seg_pts[i + 1], 0.5) if i < len(seg_pts) - 2 else seg_pts[-1]
                     flat = _flatten_quadratic(prev, cp, next_on)
                     pts.extend(flat[1:])
                     prev = next_on

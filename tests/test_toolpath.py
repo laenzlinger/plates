@@ -9,6 +9,7 @@ Focuses on the classes of bugs found in the pedalboard-case git history:
   - Spring pass at final depth after helical/spiral cuts
 """
 
+import itertools
 import re
 
 import pytest
@@ -26,17 +27,17 @@ from toolpath.vcarve import vcarve_line
 # === HELPERS ===
 
 def make_tool(**kwargs) -> ToolConfig:
-    defaults = dict(
-        vbit_angle=60.0,
-        vbit_depth_max=3.0,
-        end_mill_dia=3.0,
-        depth_per_pass=0.5,
-        safe_z=5.0,
-        retract_z=1.0,
-        spindle_rpm=10000,
-        feeds_xy=800.0,
-        feeds_z=200.0,
-    )
+    defaults = {
+        "vbit_angle": 60.0,
+        "vbit_depth_max": 3.0,
+        "end_mill_dia": 3.0,
+        "depth_per_pass": 0.5,
+        "safe_z": 5.0,
+        "retract_z": 1.0,
+        "spindle_rpm": 10000,
+        "feeds_xy": 800.0,
+        "feeds_z": 200.0,
+    }
     defaults.update(kwargs)
     return ToolConfig(**defaults)
 
@@ -86,9 +87,8 @@ def rapid_xy_while_below_zero(moves: list[dict]) -> list[dict]:
     result = []
     prev = None
     for m in moves:
-        if prev and m["type"] == "rapid" and m["Z"] < -0.001:
-            if m["X"] != prev["X"] or m["Y"] != prev["Y"]:
-                result.append(m)
+        if prev and m["type"] == "rapid" and m["Z"] < -0.001 and (m["X"] != prev["X"] or m["Y"] != prev["Y"]):
+            result.append(m)
         prev = m
     return result
 
@@ -101,7 +101,7 @@ class TestGCodeEmitter:
         gc = GCode(make_tool(safe_z=5.0))
         gc._current_z = -2.0
         gc.safe_lift()
-        assert any("Z5.000" in l for l in gc.lines)
+        assert any("Z5.000" in line for line in gc.lines)
 
     def test_safe_lift_no_op_when_already_safe(self):
         gc = GCode(make_tool(safe_z=5.0))
@@ -115,8 +115,8 @@ class TestGCodeEmitter:
         gc._current_z = -1.0
         gc.rapid_xy(10.0, 20.0)
         # Z safe lift must appear before the XY move
-        z_idx = next(i for i, l in enumerate(gc.lines) if "Z5" in l)
-        xy_idx = next(i for i, l in enumerate(gc.lines) if "X10" in l)
+        z_idx = next(i for i, line in enumerate(gc.lines) if "Z5" in line)
+        xy_idx = next(i for i, line in enumerate(gc.lines) if "X10" in line)
         assert z_idx < xy_idx
 
     def test_arc_cw_updates_current_z(self):
@@ -132,15 +132,15 @@ class TestGCodeEmitter:
     def test_header_contains_g21_g90(self):
         gc = GCode(make_tool())
         gc.header("test", "wood")
-        assert any(l == "G21" for l in gc.lines)
-        assert any(l == "G90" for l in gc.lines)
+        assert any(line == "G21" for line in gc.lines)
+        assert any(line == "G90" for line in gc.lines)
 
     def test_footer_contains_m5_m2(self):
         gc = GCode(make_tool())
         gc.header("test", "wood")
         gc.footer()
-        assert any(l == "M5" for l in gc.lines)
-        assert any(l == "M2" for l in gc.lines)
+        assert any(line == "M5" for line in gc.lines)
+        assert any(line == "M2" for line in gc.lines)
 
     def test_footer_ends_at_safe_z(self):
         gc = GCode(make_tool(safe_z=5.0))
@@ -167,7 +167,7 @@ class TestHelicalCircle:
         gc.helical_circle(0.0, 0.0, radius=5.0, total_depth=1.0)
         moves = parse_moves(gc.output())
         # First cutting move (arc) must start from retract_z, not from 0 or safe_z
-        first_arc = next(m for m in moves if m["type"] == "arc_cw")
+        next(m for m in moves if m["type"] == "arc_cw")
         # The arc descends from retract_z; previous Z must be retract_z
         retract_moves = [m for m in moves if m["type"] == "rapid" and
                          abs(m["Z"] - self.tool.retract_z) < 0.01]
@@ -193,7 +193,7 @@ class TestHelicalCircle:
         z_values = [m["Z"] for m in arc_moves if m["Z"] < 0]
         # Spring pass at end has same Z — exclude it, rest must be non-increasing
         cutting = z_values[:-1]
-        for a, b in zip(cutting, cutting[1:]):
+        for a, b in itertools.pairwise(cutting):
             assert b <= a + 0.001, f"Z went up during cut: {a} → {b}"
 
     def test_spring_pass_at_final_depth(self):
@@ -252,7 +252,7 @@ class TestSpiralRect:
         moves = parse_moves(gc.output())
         feed_z_values = [m["Z"] for m in moves if m["type"] == "feed" and m["Z"] < 0]
         # With one pass and dz distributed over 4 sides, we expect 4 distinct values
-        unique_z = set(round(z, 6) for z in feed_z_values[:4])
+        unique_z = {round(z, 6) for z in feed_z_values[:4]}
         assert len(unique_z) >= 2, "Z not distributed across rectangle sides"
 
 
@@ -400,7 +400,7 @@ class TestRoundedRectPolygon:
         assert pts[0] == pts[-1], "polygon must be closed (first == last point)"
 
     def test_minimum_point_count(self):
-        # 3 arcs × (N_ARC+1) points + 1 sharp corner + 1 closing = 3*13 + 2 = 41
+        # 3 arcs x (N_ARC+1) points + 1 sharp corner + 1 closing = 3*13 + 2 = 41
         pts = self._pts("top-right")
         assert len(pts) >= 40
 
@@ -442,7 +442,7 @@ class TestRoundedRectPolygon:
         from toolpath.vcarve import _rounded_rect_polygon
         r = 3.0
         pts = _rounded_rect_polygon(0.0, 0.0, 20.0, 8.0, "bottom-left", r)
-        pt_set = set((round(px, 6), round(py, 6)) for px, py in pts)
+        pt_set = {(round(px, 6), round(py, 6)) for px, py in pts}
         # These three corners should NOT appear as exact points
         assert (0.0, 8.0) not in pt_set,  "top-left should be rounded"
         assert (20.0, 0.0) not in pt_set, "bottom-right should be rounded"
@@ -465,7 +465,7 @@ class TestRoundedRectPolygon:
         """With r=0 all corners are sharp — outline should hit all four corners."""
         from toolpath.vcarve import _rounded_rect_polygon
         pts = _rounded_rect_polygon(0.0, 0.0, 10.0, 5.0, "bottom-left", 0.0)
-        pt_set = set((round(px, 4), round(py, 4)) for px, py in pts)
+        pt_set = {(round(px, 4), round(py, 4)) for px, py in pts}
         for corner in [(0.0, 0.0), (10.0, 0.0), (10.0, 5.0), (0.0, 5.0)]:
             assert corner in pt_set, f"corner {corner} missing with r=0"
 

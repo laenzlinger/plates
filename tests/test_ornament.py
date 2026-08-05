@@ -115,7 +115,7 @@ class TestPgfParser:
     def test_negative_coordinates(self):
         pgf = "\\r -5 -5 5 5\n\\i\n\\m -5 -5\n\\l 5 5\n\\o\n\\s"
         orn = parse(pgf)
-        seg_type, pts = orn.contours[0][0]
+        _,  pts = orn.contours[0][0]
         assert pts[0] == pytest.approx((-5.0, -5.0))
 
     def test_bare_bbox_no_backslash_r(self):
@@ -228,7 +228,7 @@ class TestFrameBuilder:
         assert len(contours) > 0
 
     def test_frame_has_four_corners(self, monkeypatch):
-        """Four corners = 4 × (contours per corner ornament)."""
+        """Four corners = 4 x (contours per corner ornament)."""
         corner = _square_orn(100)
         edge = _rule_orn(200, 20)
         monkeypatch.setattr("ornament.catalog.get", lambda n, c="vectorian": corner if n == 61 else edge)

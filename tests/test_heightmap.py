@@ -33,23 +33,23 @@ from toolpath.vcarve import vcarve_line
 # === HELPERS ===
 
 def make_tool(**kwargs) -> ToolConfig:
-    defaults = dict(
-        vbit_angle=60.0,
-        vbit_depth_max=2.0,
-        end_mill_dia=3.0,
-        depth_per_pass=0.5,
-        safe_z=5.0,
-        retract_z=1.0,
-        spindle_rpm=10000,
-        feeds_xy=800.0,
-        feeds_z=200.0,
-    )
+    defaults = {
+        "vbit_angle": 60.0,
+        "vbit_depth_max": 2.0,
+        "end_mill_dia": 3.0,
+        "depth_per_pass": 0.5,
+        "safe_z": 5.0,
+        "retract_z": 1.0,
+        "spindle_rpm": 10000,
+        "feeds_xy": 800.0,
+        "feeds_z": 200.0,
+    }
     defaults.update(kwargs)
     return ToolConfig(**defaults)
 
 
 def flat_map(offset: float = 0.0, cols: int = 3, rows: int = 3) -> HeightMap:
-    """3×3 height map with uniform offset."""
+    """3x3 height map with uniform offset."""
     return HeightMap(
         x_min=-50.0, x_max=50.0,
         y_min=-50.0, y_max=50.0,
@@ -58,7 +58,7 @@ def flat_map(offset: float = 0.0, cols: int = 3, rows: int = 3) -> HeightMap:
 
 
 def tilted_map() -> HeightMap:
-    """3×3 height map where offset increases linearly with X and Y.
+    """3x3 height map where offset increases linearly with X and Y.
 
     At (x, y): offset = x * 0.001 + y * 0.001
     Grid spans x: -50..50, y: -50..50 in steps of 50.
@@ -77,7 +77,7 @@ def parse_z_values(gcode: str) -> list[float]:
     for line in gcode.splitlines():
         if not line.strip() or line.startswith("("):
             continue
-        if not (line.startswith("G0") or line.startswith("G1")):
+        if not (line.startswith(("G0", "G1"))):
             continue
         m = re.search(r"Z([+-]?\d+\.?\d*)", line)
         if m:
@@ -186,7 +186,7 @@ class TestHeightMapInterpolation:
         assert hm.z_offset(10.0, 10.0) == pytest.approx(0.4) # row1, col1
 
     def test_centre_bilinear(self):
-        """Centre of 2×2 grid should be mean of all four corners."""
+        """Centre of 2x2 grid should be mean of all four corners."""
         grid = [[0.0, 0.2], [0.4, 0.6]]
         hm = HeightMap(0.0, 10.0, 0.0, 10.0, grid)
         assert hm.z_offset(5.0, 5.0) == pytest.approx(0.3, abs=1e-9)
@@ -231,7 +231,7 @@ class TestHeightMapInterpolation:
         assert hm.z_offset(5.0, 0.0) == pytest.approx(hm.z_offset(5.0, -999.0))
 
     def test_3x3_centre_of_inner_cell(self):
-        """Centre of each cell in a 3×3 grid should interpolate correctly."""
+        """Centre of each cell in a 3x3 grid should interpolate correctly."""
         # Ramp: offset = col index
         grid = [[0.0, 1.0, 2.0],
                 [0.0, 1.0, 2.0],
@@ -248,18 +248,17 @@ class TestHeightMapInterpolation:
 class TestHeightMapLoad:
 
     def _write_json(self, data: dict) -> Path:
-        f = tempfile.NamedTemporaryFile(
+        with tempfile.NamedTemporaryFile(
             mode="w", suffix=".json", delete=False
-        )
-        json.dump(data, f)
-        f.close()
-        return Path(f.name)
+        ) as f:
+            json.dump(data, f)
+            return Path(f.name)
 
     def test_round_trip(self):
         grid = [[0.1, 0.2, 0.3], [0.4, 0.5, 0.6]]
-        data = dict(x_min=-10.0, x_max=10.0,
-                    y_min=-5.0, y_max=5.0,
-                    rows=2, cols=3, grid=grid)
+        data = {"x_min": -10.0, "x_max": 10.0,
+                    "y_min": -5.0, "y_max": 5.0,
+                    "rows": 2, "cols": 3, "grid": grid}
         path = self._write_json(data)
         hm = HeightMap.load(path)
         assert hm.x_min == pytest.approx(-10.0)
@@ -270,8 +269,8 @@ class TestHeightMapLoad:
         assert hm.grid[1][1] == pytest.approx(0.5)
 
     def test_raises_on_missing_key(self):
-        data = dict(x_min=0.0, x_max=10.0, y_min=0.0, y_max=10.0,
-                    rows=2, grid=[[0.0, 0.1], [0.2, 0.3]])
+        data = {"x_min": 0.0, "x_max": 10.0, "y_min": 0.0, "y_max": 10.0,
+                    "rows": 2, "grid": [[0.0, 0.1], [0.2, 0.3]]}
         # Missing "cols"
         path = self._write_json(data)
         with pytest.raises(ValueError, match="missing keys"):
@@ -279,8 +278,8 @@ class TestHeightMapLoad:
 
     def test_raises_on_size_mismatch(self):
         # Declared 3 cols but grid only has 2
-        data = dict(x_min=0.0, x_max=10.0, y_min=0.0, y_max=10.0,
-                    rows=2, cols=3, grid=[[0.0, 0.1], [0.2, 0.3]])
+        data = {"x_min": 0.0, "x_max": 10.0, "y_min": 0.0, "y_max": 10.0,
+                    "rows": 2, "cols": 3, "grid": [[0.0, 0.1], [0.2, 0.3]]}
         path = self._write_json(data)
         with pytest.raises(ValueError, match="does not match declared"):
             HeightMap.load(path)

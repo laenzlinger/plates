@@ -38,12 +38,7 @@ addopts = "--tb=short --strict-markers"
 
 
 [tool.ruff]
-line-length = 100
+line-length = 120
 
 [tool.ruff.lint]
-# BLE001: broad exception catches are intentional in geometry/toolpath code
-# EXE001: shebang executability managed outside ruff
-# C408: dict() calls are more readable in some contexts
-# F841: some unused vars are intentional (geometry intermediates)
-# PIE810/SIM102/SIM115/RUF059: minor style, not worth changing working code
-ignore = ["BLE001", "EXE001", "C408", "F841", "PIE810", "SIM102", "SIM115", "RUF059", "RUF007", "C401", "S110"]
+select = ["E", "F", "I", "W", "C4", "PIE", "SIM", "RUF"]

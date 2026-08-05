@@ -23,7 +23,7 @@ Tiling vs stretching:
   tile=False — stretch a single edge piece to fill the gap (default)
 
 For V-carving, stretching looks better since the tool follows the scaled
-outline. Tiling works well for simple rules (46–48).
+outline. Tiling works well for simple rules (46-48).
 """
 
 from __future__ import annotations
@@ -91,7 +91,6 @@ def build_frame(
 
     # Edge thickness: use provided value, or derive from edge ornament aspect
     edge_natural_h = edge_orn.height  # pgf units
-    edge_natural_w = edge_orn.width
 
     if cfg.edge_thickness is not None:
         edge_h = cfg.edge_thickness   # for horizontal edges (top/bottom)

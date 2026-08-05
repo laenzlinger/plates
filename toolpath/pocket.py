@@ -68,7 +68,6 @@ def _peck_drill(gc: GCode, total_depth: float):
 
 def pocket_rect(gc: GCode, feat: RectFeature, label: str = "rect pocket"):
     """Pocket a rectangle to a given depth using contour-parallel passes."""
-    t = gc.tool
     poly = Polygon([
         (feat.x, feat.y),
         (feat.x + feat.width, feat.y),
@@ -81,7 +80,6 @@ def pocket_rect(gc: GCode, feat: RectFeature, label: str = "rect pocket"):
 
 def pocket_circle(gc: GCode, feat: CircleFeature, label: str = "circle pocket"):
     """Pocket a circle to a given depth."""
-    t = gc.tool
     poly = Point(feat.x, feat.y).buffer(feat.diameter / 2, resolution=32)
     gc.comment(f"Pocket: {label} dia {feat.diameter}mm depth={feat.depth}mm")
     _pocket_polygon(gc, poly, feat.depth)

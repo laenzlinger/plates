@@ -13,6 +13,8 @@ Verifies:
 
 import math
 import re
+import subprocess
+from pathlib import Path as _Path
 
 import pytest
 
@@ -32,19 +34,19 @@ from toolpath.vcarve_medial import (
 # === HELPERS ===
 
 def make_tool(**kwargs) -> ToolConfig:
-    defaults = dict(
-        vbit_angle=60.0,
-        vbit_depth_max=2.0,
-        end_mill_dia=3.0,
-        depth_per_pass=0.3,
-        safe_z=5.0,
-        retract_z=1.0,
-        spindle_rpm=10000,
-        feeds_xy=800.0,
-        feeds_z=200.0,
-        vcarve_densify=0.2,
-        vcarve_min_branch=0.1,
-    )
+    defaults = {
+        "vbit_angle": 60.0,
+        "vbit_depth_max": 2.0,
+        "end_mill_dia": 3.0,
+        "depth_per_pass": 0.3,
+        "safe_z": 5.0,
+        "retract_z": 1.0,
+        "spindle_rpm": 10000,
+        "feeds_xy": 800.0,
+        "feeds_z": 200.0,
+        "vcarve_densify": 0.2,
+        "vcarve_min_branch": 0.1,
+    }
     defaults.update(kwargs)
     return ToolConfig(**defaults)
 
@@ -167,7 +169,7 @@ class TestVcarveMedialContours:
         contours = [rect_contour(0, 0, 10, 5)]
         vcarve_medial_contours(gc, contours, label="test")
         assert len(gc.lines) > 0
-        assert any("G1" in l for l in gc.lines)
+        assert any("G1" in line for line in gc.lines)
 
     def test_z_never_exceeds_max_depth(self):
         tool = make_tool(vbit_depth_max=1.5)
@@ -194,7 +196,7 @@ class TestVcarveMedialContours:
         gc = GCode(tool)
         vcarve_medial_contours(gc, [contour])
         z_vals = [z for z in parse_z_values(gc.output()) if z < 0]
-        assert len(set(round(z, 2) for z in z_vals)) > 1, "Z should vary along centreline"
+        assert len({round(z, 2) for z in z_vals}) > 1, "Z should vary along centreline"
 
     def test_empty_contours_no_crash(self):
         tool = make_tool()
@@ -222,7 +224,7 @@ class TestVcarveMedialLine:
         gc = GCode(tool)
         feat = LineFeature(x1=0.0, y1=0.0, x2=50.0, y2=0.0)
         vcarve_medial_line(gc, feat)
-        assert any("G1" in l or "G0" in l for l in gc.lines)
+        assert any("G1" in line or "G0" in line for line in gc.lines)
 
     def test_line_no_unsafe_rapids(self):
         tool = make_tool()
@@ -250,7 +252,7 @@ class TestVcarveMedialRect:
         feat = RectFeature(x=5.0, y=5.0, width=30.0, height=20.0,
                            strategy="vcarve", depth=1.5)
         vcarve_medial_rect(gc, feat)
-        assert any("G1" in l for l in gc.lines)
+        assert any("G1" in line for line in gc.lines)
 
     def test_rect_no_unsafe_rapids(self):
         tool = make_tool()
@@ -280,7 +282,7 @@ class TestVcarveMedialCircle:
         feat = CircleFeature(x=50.0, y=25.0, diameter=20.0,
                               strategy="vcarve", depth=1.5)
         vcarve_medial_circle(gc, feat)
-        assert any("G1" in l for l in gc.lines)
+        assert any("G1" in line for line in gc.lines)
 
     def test_circle_no_unsafe_rapids(self):
         tool = make_tool()
@@ -293,8 +295,6 @@ class TestVcarveMedialCircle:
 
 # === VCARVE MEDIAL TEXT ===
 
-import subprocess
-from pathlib import Path as _Path
 
 
 def _find_roboto() -> str:
@@ -304,7 +304,7 @@ def _find_roboto() -> str:
         p = r.stdout.strip()
         if p and _Path(p).exists():
             return p
-    except Exception:
+    except (OSError, subprocess.SubprocessError):
         pass
     for c in ["/usr/share/fonts/TTF/Roboto-Bold.ttf",
               "/usr/share/fonts/truetype/roboto/Roboto-Bold.ttf"]:
@@ -329,7 +329,7 @@ class TestVcarveMedialText:
         tool = make_tool()
         gc = GCode(tool)
         vcarve_medial_text(gc, layout, label="AB")
-        assert any("G1" in l for l in gc.lines)
+        assert any("G1" in line for line in gc.lines)
 
     def test_text_z_within_max_depth(self):
         from config import TextFeature as TF
@@ -365,5 +365,5 @@ class TestVcarveMedialText:
         gc = GCode(tool)
         vcarve_medial_text(gc, layout)
         z_vals = [z for z in parse_z_values(gc.output()) if z < 0]
-        unique = set(round(z, 1) for z in z_vals)
+        unique = {round(z, 1) for z in z_vals}
         assert len(unique) > 1, "Z should vary for letter O"

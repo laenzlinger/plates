@@ -34,7 +34,7 @@ def _find_roboto() -> str:
         p = r.stdout.strip()
         if p and Path(p).exists():
             return p
-    except Exception:
+    except (OSError, subprocess.SubprocessError):
         pass
     for candidate in [
         "/usr/share/fonts/TTF/Roboto-Bold.ttf",
@@ -51,23 +51,23 @@ FONT = _find_roboto()
 # === HELPERS ===
 
 def make_tool(**kwargs) -> ToolConfig:
-    defaults = dict(
-        vbit_angle=60.0,
-        vbit_depth_max=2.0,
-        end_mill_dia=3.0,
-        depth_per_pass=0.5,
-        safe_z=5.0,
-        retract_z=1.0,
-        spindle_rpm=12000,
-        feeds_xy=800.0,
-        feeds_z=200.0,
-    )
+    defaults = {
+        "vbit_angle": 60.0,
+        "vbit_depth_max": 2.0,
+        "end_mill_dia": 3.0,
+        "depth_per_pass": 0.5,
+        "safe_z": 5.0,
+        "retract_z": 1.0,
+        "spindle_rpm": 12000,
+        "feeds_xy": 800.0,
+        "feeds_z": 200.0,
+    }
     defaults.update(kwargs)
     return ToolConfig(**defaults)
 
 
 def gcode_lines(text: str) -> list[str]:
-    return [l for l in text.splitlines() if l.strip() and not l.startswith("(")]
+    return [line for line in text.splitlines() if line.strip() and not line.startswith("(")]
 
 
 # === VALIDATION ===
@@ -136,8 +136,8 @@ class TestHeaderFooter:
         gc.header("test", "wood")
         gc.footer()
         lines = gc.output().splitlines()
-        m3_idx = next(i for i, l in enumerate(lines) if l.startswith("M3"))
-        m5_idx = next(i for i, l in enumerate(lines) if l == "M5")
+        m3_idx = next(i for i, line in enumerate(lines) if line.startswith("M3"))
+        m5_idx = next(i for i, line in enumerate(lines) if line == "M5")
         assert m3_idx < m5_idx
 
     def test_g4_spinup_after_m3(self):
@@ -145,8 +145,8 @@ class TestHeaderFooter:
         gc.header("test", "wood")
         gc.footer()
         lines = gc.output().splitlines()
-        m3_idx = next(i for i, l in enumerate(lines) if l.startswith("M3"))
-        g4_idx = next(i for i, l in enumerate(lines) if l.startswith("G4"))
+        m3_idx = next(i for i, line in enumerate(lines) if line.startswith("M3"))
+        g4_idx = next(i for i, line in enumerate(lines) if line.startswith("G4"))
         assert g4_idx > m3_idx
 
 

@@ -179,10 +179,7 @@ def resolve_text(feat: TextFeature) -> TextLayout:
         cp = ord(char)
         if cp == 32:  # space
             space_name = cmap.get(cp)
-            if space_name and space_name in glyph_set:
-                adv = glyph_set[space_name].width
-            else:
-                adv = units_per_em * 0.25
+            adv = glyph_set[space_name].width if space_name and space_name in glyph_set else units_per_em * 0.25
             x_cursor += adv * scale
             continue
 
@@ -232,7 +229,8 @@ def resolve_text(feat: TextFeature) -> TextLayout:
     positioned: list[tuple[GlyphOutline, float]] = []
     for outline, x_off in glyphs:
         scaled_contours = _scale_contours(outline.contours, scale, x_off + ax, ay)
-        positioned.append((GlyphOutline(contours=scaled_contours, advance_width=outline.advance_width * scale), x_off + ax))
+        scaled = GlyphOutline(contours=scaled_contours, advance_width=outline.advance_width * scale)
+        positioned.append((scaled, x_off + ax))
 
     final_bbox = BBox(
         raw_bbox.xmin + ax,

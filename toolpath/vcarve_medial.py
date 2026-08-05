@@ -146,7 +146,7 @@ def _inscribed_circle_sweep(
     Args:
         polygon: A shapely Polygon or MultiPolygon.
         step_size: Step along boundary in mm. Smaller = smoother. Default 0.1.
-        exclusion_factor: Arc-length exclusion = exclusion_factor × hydraulic_radius.
+        exclusion_factor: Arc-length exclusion = exclusion_factor x hydraulic_radius.
                           Prevents finding points on the same local stroke edge.
     Returns:
         List of (x, y, radius) tuples — medial axis points with inscribed
@@ -285,7 +285,7 @@ def _emit_medial_points(
     safe_traverse_dist = t.safe_z * 2
 
     for idx, seg in enumerate(segments):
-        x0, y0, r0 = seg[0]
+        x0, y0, _ = seg[0]
 
         if idx == 0:
             gc.rapid_xy(x0, y0)
@@ -505,7 +505,6 @@ def vcarve_medial_rect(gc: GCode, feat: RectFeature, label: str = "rect"):
     Builds the rect as a thin-walled polygon (outer - inner) so the
     centreline runs along the midline of the walls.
     """
-    t = gc.tool
     wall = feat.depth  # use depth as wall thickness for rect vcarve
     outer = Polygon([
         (feat.x, feat.y),
@@ -514,10 +513,7 @@ def vcarve_medial_rect(gc: GCode, feat: RectFeature, label: str = "rect"):
         (feat.x, feat.y + feat.height),
     ])
     inner = outer.buffer(-wall / 2)
-    if inner.is_empty:
-        ring_poly = outer
-    else:
-        ring_poly = outer.difference(inner)
+    ring_poly = outer if inner.is_empty else outer.difference(inner)
 
     gc.comment(f"V-carve medial: {label}")
     if ring_poly.is_empty:
@@ -532,14 +528,10 @@ def vcarve_medial_rect(gc: GCode, feat: RectFeature, label: str = "rect"):
 
 def vcarve_medial_circle(gc: GCode, feat: CircleFeature, label: str = "circle"):
     """V-carve a circle outline using medial axis."""
-    t = gc.tool
     wall = feat.depth
     outer = Point(feat.x, feat.y).buffer(feat.diameter / 2, resolution=64)
     inner = outer.buffer(-wall / 2)
-    if inner.is_empty:
-        ring_poly = outer
-    else:
-        ring_poly = outer.difference(inner)
+    ring_poly = outer if inner.is_empty else outer.difference(inner)
 
     gc.comment(f"V-carve medial: {label}")
     if ring_poly.is_empty:
