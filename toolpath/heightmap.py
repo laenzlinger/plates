@@ -75,7 +75,7 @@ class HeightMap:
         self.grid = grid  # grid[row][col], row 0 = y_min, col 0 = x_min
 
     @classmethod
-    def load(cls, path: str | Path) -> "HeightMap":
+    def load(cls, path: str | Path) -> HeightMap:
         """Load a height map from a JSON file."""
         with open(path) as f:
             data = json.load(f)
@@ -112,8 +112,8 @@ class HeightMap:
         ty = max(0.0, min(ty, self.rows - 1))
 
         # Integer cell indices
-        col0 = int(math.floor(tx))
-        row0 = int(math.floor(ty))
+        col0 = math.floor(tx)
+        row0 = math.floor(ty)
         col1 = min(col0 + 1, self.cols - 1)
         row1 = min(row0 + 1, self.rows - 1)
 
