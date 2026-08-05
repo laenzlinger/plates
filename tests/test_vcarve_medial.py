@@ -293,9 +293,32 @@ class TestVcarveMedialCircle:
 
 # === VCARVE MEDIAL TEXT ===
 
+import subprocess
+from pathlib import Path as _Path
+
+
+def _find_roboto() -> str:
+    try:
+        r = subprocess.run(["fc-match", "--format=%{file}", "Roboto-Bold"],
+                           capture_output=True, text=True, timeout=5, check=False)
+        p = r.stdout.strip()
+        if p and _Path(p).exists():
+            return p
+    except Exception:
+        pass
+    for c in ["/usr/share/fonts/TTF/Roboto-Bold.ttf",
+              "/usr/share/fonts/truetype/roboto/Roboto-Bold.ttf"]:
+        if _Path(c).exists():
+            return c
+    return "/usr/share/fonts/TTF/Roboto-Bold.ttf"
+
+
+_ROBOTO = _find_roboto()
+
+
 class TestVcarveMedialText:
 
-    FONT = "/usr/share/fonts/TTF/Roboto-Bold.ttf"
+    FONT = _ROBOTO
 
     def test_text_produces_gcode(self):
         from config import TextFeature as TF

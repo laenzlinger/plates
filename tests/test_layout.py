@@ -8,6 +8,9 @@ Key bugs caught from git history:
 """
 
 
+import subprocess
+from pathlib import Path
+
 import pytest
 
 from config import (
@@ -24,7 +27,26 @@ from layout import (
 )
 from toolpath.vcarve import contour_to_polyline
 
-FONT = "/usr/share/fonts/TTF/Roboto-Bold.ttf"
+
+def _find_roboto() -> str:
+    try:
+        r = subprocess.run(["fc-match", "--format=%{file}", "Roboto-Bold"],
+                           capture_output=True, text=True, timeout=5, check=False)
+        p = r.stdout.strip()
+        if p and Path(p).exists():
+            return p
+    except Exception:
+        pass
+    for candidate in [
+        "/usr/share/fonts/TTF/Roboto-Bold.ttf",
+        "/usr/share/fonts/truetype/roboto/Roboto-Bold.ttf",
+    ]:
+        if Path(candidate).exists():
+            return candidate
+    return "/usr/share/fonts/TTF/Roboto-Bold.ttf"
+
+
+FONT = _find_roboto()
 
 
 # === BOUNDING BOX ===

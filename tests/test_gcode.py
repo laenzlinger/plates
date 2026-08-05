@@ -13,6 +13,9 @@ Catches the kinds of output bugs that only show up in the final file:
 
 
 
+import subprocess
+from pathlib import Path
+
 from config import (
     CircleFeature,
     LineFeature,
@@ -23,7 +26,26 @@ from config import (
 from plates import generate_gcode, validate_gcode
 from toolpath.common import GCode
 
-FONT = "/usr/share/fonts/TTF/Roboto-Bold.ttf"
+
+def _find_roboto() -> str:
+    try:
+        r = subprocess.run(["fc-match", "--format=%{file}", "Roboto-Bold"],
+                           capture_output=True, text=True, timeout=5, check=False)
+        p = r.stdout.strip()
+        if p and Path(p).exists():
+            return p
+    except Exception:
+        pass
+    for candidate in [
+        "/usr/share/fonts/TTF/Roboto-Bold.ttf",
+        "/usr/share/fonts/truetype/roboto/Roboto-Bold.ttf",
+    ]:
+        if Path(candidate).exists():
+            return candidate
+    return "/usr/share/fonts/TTF/Roboto-Bold.ttf"  # will fail gracefully
+
+
+FONT = _find_roboto()
 
 
 # === HELPERS ===
