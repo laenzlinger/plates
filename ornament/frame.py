@@ -39,9 +39,10 @@ from ornament.pgf import place
 @dataclass
 class FrameConfig:
     """All parameters for a frame feature."""
+
     corner: int = catalog.DEFAULT_CORNER
     edge: int = catalog.DEFAULT_EDGE
-    collection: str = "vectorian"    # vectorian | han — applies to corner
+    collection: str = "vectorian"  # vectorian | han — applies to corner
     edge_collection: str = "vectorian"  # collection for edge ornament
     margin: float = 3.0
     corner_size: float | None = None
@@ -93,15 +94,15 @@ def build_frame(
     edge_natural_h = edge_orn.height  # pgf units
 
     if cfg.edge_thickness is not None:
-        edge_h = cfg.edge_thickness   # for horizontal edges (top/bottom)
-        edge_v_w = cfg.edge_thickness # for vertical edges (left/right)
+        edge_h = cfg.edge_thickness  # for horizontal edges (top/bottom)
+        edge_v_w = cfg.edge_thickness  # for vertical edges (left/right)
     else:
         # Auto: scale edge thickness to match corner thickness
         # Use corner_h as reference for horizontal edges
         edge_h = corner_h * (edge_natural_h / corner_orn.height) if corner_orn.height > 0 else corner_h * 0.3
-        edge_h = min(edge_h, corner_h * 0.6)   # cap at 60% of corner height
-        edge_h = max(edge_h, 1.0)              # minimum 1mm
-        edge_v_w = edge_h                       # square cross-section
+        edge_h = min(edge_h, corner_h * 0.6)  # cap at 60% of corner height
+        edge_h = max(edge_h, 1.0)  # minimum 1mm
+        edge_v_w = edge_h  # square cross-section
 
     contours: list[Contour] = []
 
@@ -117,22 +118,26 @@ def build_frame(
         return (want_fx ^ base_fx, want_fy ^ base_fy)
 
     bl_fx, bl_fy = corner_flips(False, False)
-    br_fx, br_fy = corner_flips(True,  False)
+    br_fx, br_fy = corner_flips(True, False)
     tl_fx, tl_fy = corner_flips(False, True)
-    tr_fx, tr_fy = corner_flips(True,  True)
+    tr_fx, tr_fy = corner_flips(True, True)
 
-    contours += place(corner_orn, corner_w, corner_h,
-                      origin_x=frame_x0, origin_y=frame_y0,
-                      flip_x=bl_fx, flip_y=bl_fy)
-    contours += place(corner_orn, corner_w, corner_h,
-                      origin_x=frame_x1 - corner_w, origin_y=frame_y0,
-                      flip_x=br_fx, flip_y=br_fy)
-    contours += place(corner_orn, corner_w, corner_h,
-                      origin_x=frame_x0, origin_y=frame_y1 - corner_h,
-                      flip_x=tl_fx, flip_y=tl_fy)
-    contours += place(corner_orn, corner_w, corner_h,
-                      origin_x=frame_x1 - corner_w, origin_y=frame_y1 - corner_h,
-                      flip_x=tr_fx, flip_y=tr_fy)
+    contours += place(corner_orn, corner_w, corner_h, origin_x=frame_x0, origin_y=frame_y0, flip_x=bl_fx, flip_y=bl_fy)
+    contours += place(
+        corner_orn, corner_w, corner_h, origin_x=frame_x1 - corner_w, origin_y=frame_y0, flip_x=br_fx, flip_y=br_fy
+    )
+    contours += place(
+        corner_orn, corner_w, corner_h, origin_x=frame_x0, origin_y=frame_y1 - corner_h, flip_x=tl_fx, flip_y=tl_fy
+    )
+    contours += place(
+        corner_orn,
+        corner_w,
+        corner_h,
+        origin_x=frame_x1 - corner_w,
+        origin_y=frame_y1 - corner_h,
+        flip_x=tr_fx,
+        flip_y=tr_fy,
+    )
 
     # === EDGES ===
     # Gap between corners along each axis
@@ -141,38 +146,48 @@ def build_frame(
 
     if gap_x > 0 and cfg.tile_h != 0:
         if cfg.tile:
-            contours += _tile_edge_h(edge_orn, edge_h, gap_x,
-                                     x0=frame_x0 + corner_w, y0=frame_y0,
-                                     n_tiles=cfg.tile_h, edge_scale=cfg.edge_scale)
-            contours += _tile_edge_h(edge_orn, edge_h, gap_x,
-                                     x0=frame_x0 + corner_w,
-                                     y0=frame_y1 - edge_h,
-                                     n_tiles=cfg.tile_h, edge_scale=cfg.edge_scale)
+            contours += _tile_edge_h(
+                edge_orn,
+                edge_h,
+                gap_x,
+                x0=frame_x0 + corner_w,
+                y0=frame_y0,
+                n_tiles=cfg.tile_h,
+                edge_scale=cfg.edge_scale,
+            )
+            contours += _tile_edge_h(
+                edge_orn,
+                edge_h,
+                gap_x,
+                x0=frame_x0 + corner_w,
+                y0=frame_y1 - edge_h,
+                n_tiles=cfg.tile_h,
+                edge_scale=cfg.edge_scale,
+            )
         else:
-            contours += place(edge_orn, gap_x, edge_h,
-                              origin_x=frame_x0 + corner_w, origin_y=frame_y0,
-                              flip_y=cfg.edge_flip_y)
-            contours += place(edge_orn, gap_x, edge_h,
-                              origin_x=frame_x0 + corner_w,
-                              origin_y=frame_y1 - edge_h,
-                              flip_y=not cfg.edge_flip_y)
+            contours += place(
+                edge_orn, gap_x, edge_h, origin_x=frame_x0 + corner_w, origin_y=frame_y0, flip_y=cfg.edge_flip_y
+            )
+            contours += place(
+                edge_orn,
+                gap_x,
+                edge_h,
+                origin_x=frame_x0 + corner_w,
+                origin_y=frame_y1 - edge_h,
+                flip_y=not cfg.edge_flip_y,
+            )
 
     if gap_y > 0 and cfg.tile_v != 0:
         if cfg.tile:
-            contours += _tile_edge_v(edge_orn, edge_v_w, gap_y,
-                                     x0=frame_x0, y0=frame_y0 + corner_h,
-                                     n_tiles=cfg.tile_v)
-            contours += _tile_edge_v(edge_orn, edge_v_w, gap_y,
-                                     x0=frame_x1 - edge_v_w,
-                                     y0=frame_y0 + corner_h,
-                                     n_tiles=cfg.tile_v)
+            contours += _tile_edge_v(edge_orn, edge_v_w, gap_y, x0=frame_x0, y0=frame_y0 + corner_h, n_tiles=cfg.tile_v)
+            contours += _tile_edge_v(
+                edge_orn, edge_v_w, gap_y, x0=frame_x1 - edge_v_w, y0=frame_y0 + corner_h, n_tiles=cfg.tile_v
+            )
         else:
-            contours += _place_edge_v(edge_orn, edge_v_w, gap_y,
-                                      x0=frame_x0, y0=frame_y0 + corner_h)
-            contours += _place_edge_v(edge_orn, edge_v_w, gap_y,
-                                      x0=frame_x1 - edge_v_w,
-                                      y0=frame_y0 + corner_h,
-                                      flip=True)
+            contours += _place_edge_v(edge_orn, edge_v_w, gap_y, x0=frame_x0, y0=frame_y0 + corner_h)
+            contours += _place_edge_v(
+                edge_orn, edge_v_w, gap_y, x0=frame_x1 - edge_v_w, y0=frame_y0 + corner_h, flip=True
+            )
 
     return contours
 
@@ -195,7 +210,7 @@ def _place_edge_v(
     if src_w == 0 or src_h == 0:
         return []
 
-    scale_x = width_mm / src_h   # pgf Y maps to CNC X
+    scale_x = width_mm / src_h  # pgf Y maps to CNC X
     scale_y = height_mm / src_w  # pgf X maps to CNC Y
 
     def tx(px, py):
@@ -208,8 +223,7 @@ def _place_edge_v(
     for contour in orn.contours:
         new: Contour = []
         for seg_type, pts in contour:
-            new.append((seg_type, [tx(px - orn.x_min, py - orn.y_min)
-                                   for px, py in pts]))
+            new.append((seg_type, [tx(px - orn.x_min, py - orn.y_min) for px, py in pts]))
         result.append(new)
     return result
 
@@ -243,8 +257,7 @@ def _tile_edge_h(
 
     contours = []
     for i in range(n):
-        contours += place(orn, piece_w, height_mm,
-                          origin_x=x0 + i * cell_w + cell_offset, origin_y=y0)
+        contours += place(orn, piece_w, height_mm, origin_x=x0 + i * cell_w + cell_offset, origin_y=y0)
     return contours
 
 
@@ -275,6 +288,5 @@ def _tile_edge_v(
 
     contours = []
     for i in range(n):
-        contours += _place_edge_v(orn, width_mm, piece_h,
-                                  x0=x0, y0=y0 + offset + i * piece_h)
+        contours += _place_edge_v(orn, width_mm, piece_h, x0=x0, y0=y0 + offset + i * piece_h)
     return contours

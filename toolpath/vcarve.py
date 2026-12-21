@@ -23,6 +23,7 @@ from toolpath.common import GCode
 
 # === BEZIER FLATTENING ===
 
+
 def _lerp(a, b, t):
     return (a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t)
 
@@ -44,7 +45,7 @@ def _subdivide_quad(p0, p1, p2, out, tol):
         return
     m01 = _lerp(p0, p1, 0.5)
     m12 = _lerp(p1, p2, 0.5)
-    mc  = _lerp(m01, m12, 0.5)
+    mc = _lerp(m01, m12, 0.5)
     _subdivide_quad(p0, m01, mc, out, tol)
     out.append(mc)
     _subdivide_quad(mc, m12, p2, out, tol)
@@ -70,7 +71,7 @@ def _subdivide_cubic(p0, p1, p2, p3, out, tol):
     m23 = _lerp(p2, p3, 0.5)
     m012 = _lerp(m01, m12, 0.5)
     m123 = _lerp(m12, m23, 0.5)
-    mc   = _lerp(m012, m123, 0.5)
+    mc = _lerp(m012, m123, 0.5)
     _subdivide_cubic(p0, m01, m012, mc, out, tol)
     out.append(mc)
     _subdivide_cubic(mc, m123, m23, p3, out, tol)
@@ -115,6 +116,7 @@ def contour_to_polyline(contour: Contour) -> list[tuple[float, float]]:
 
 # === V-CARVE DEPTH ===
 
+
 def _vcarve_depth(half_width_mm: float, tool: ToolConfig) -> float:
     """Compute V-carve depth for a stroke of given half-width.
 
@@ -127,6 +129,7 @@ def _vcarve_depth(half_width_mm: float, tool: ToolConfig) -> float:
 
 
 # === VCARVE GCODE ===
+
 
 def vcarve_text(gc: GCode, layout: TextLayout, label: str = "text"):
     """Generate V-carve toolpaths for a resolved text layout."""
@@ -192,10 +195,11 @@ def vcarve_contours(gc: GCode, contours: list[Contour], depth: float, label: str
         gc.safe_lift()
 
 
-
 def _rounded_rect_polygon(
-    x: float, y: float,
-    width: float, height: float,
+    x: float,
+    y: float,
+    width: float,
+    height: float,
     sharp_corner: str,
     corner_radius: float,
 ) -> list[tuple[float, float]]:
@@ -213,7 +217,7 @@ def _rounded_rect_polygon(
     """
     import math
 
-    N_ARC = 12   # segments per quarter-circle — smooth enough for V-carving
+    N_ARC = 12  # segments per quarter-circle — smooth enough for V-carving
     r = corner_radius
     x0, y0 = x, y
     x1, y1 = x + width, y + height
@@ -245,13 +249,13 @@ def _rounded_rect_polygon(
     if sharp_corner == "top-right":
         pts.append((x1, y1))
     else:
-        arc(x1 - r, y1 - r, 0, pts)    # centre at (x1-r, y1-r), start 0° (right)
+        arc(x1 - r, y1 - r, 0, pts)  # centre at (x1-r, y1-r), start 0° (right)
 
     # Top edge → top-left corner
     if sharp_corner == "top-left":
         pts.append((x0, y1))
     else:
-        arc(x0 + r, y1 - r, 90, pts)   # centre at (x0+r, y1-r), start 90° (up)
+        arc(x0 + r, y1 - r, 90, pts)  # centre at (x0+r, y1-r), start 90° (up)
 
     # Close back to start
     pts.append(pts[0])
@@ -271,17 +275,21 @@ def vcarve_rounded_rect(gc: GCode, feat: "RoundedRectFeature", label: str = "rou
     """
     from shapely.geometry import Polygon
 
-
     t = gc.tool
     # Wall thickness that produces max depth at the widest stroke point:
     # depth = half_width / tan(half_angle)  =>  half_width = depth * tan(half_angle)
     import math
+
     stroke_half_width = t.vbit_depth_max * math.tan(t.vbit_half_angle)
     wall = stroke_half_width * 2.0
 
     outer_pts = _rounded_rect_polygon(
-        feat.x, feat.y, feat.width, feat.height,
-        feat.sharp_corner, feat.corner_radius,
+        feat.x,
+        feat.y,
+        feat.width,
+        feat.height,
+        feat.sharp_corner,
+        feat.corner_radius,
     )
     outer = Polygon(outer_pts)
     if not outer.is_valid:
@@ -299,6 +307,7 @@ def vcarve_rounded_rect(gc: GCode, feat: "RoundedRectFeature", label: str = "rou
     # Use the polygon boundary directly via pygeoops centerline fallback path
     try:
         import pygeoops
+
         cl = pygeoops.centerline(ring_poly, densify_distance=0.1, min_branch_length=0.3)
     except Exception:
         cl = None
@@ -307,4 +316,5 @@ def vcarve_rounded_rect(gc: GCode, feat: "RoundedRectFeature", label: str = "rou
         return
 
     from toolpath.vcarve_medial import _emit_centerline
+
     _emit_centerline(gc, cl, ring_poly.boundary)

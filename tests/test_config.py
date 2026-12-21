@@ -21,17 +21,21 @@ from config import (
 
 # === FIXTURES ===
 
+
 @pytest.fixture
 def minimal_yaml(tmp_path):
     """Write a minimal valid YAML and return its path."""
+
     def _write(content):
         p = tmp_path / "plate.yaml"
         p.write_text(textwrap.dedent(content))
         return str(p)
+
     return _write
 
 
 # === PLATE ===
+
 
 def test_load_plate_dimensions(minimal_yaml):
     path = minimal_yaml("""
@@ -85,6 +89,7 @@ def test_load_unknown_material_raises(minimal_yaml):
 
 # === MATERIAL DEFAULTS ===
 
+
 def test_wood_defaults():
     tool = _load_tool({}, "wood")
     d = MATERIAL_DEFAULTS["wood"]
@@ -134,6 +139,7 @@ def test_tool_radius():
 
 # === FEATURES ===
 
+
 def test_load_text_feature():
     raw = {
         "type": "text",
@@ -161,8 +167,7 @@ def test_load_text_feature_defaults():
 
 
 def test_load_rect_feature():
-    raw = {"type": "rect", "x": 1.0, "y": 2.0, "width": 30.0, "height": 10.0,
-           "strategy": "pocket", "depth": 1.5}
+    raw = {"type": "rect", "x": 1.0, "y": 2.0, "width": 30.0, "height": 10.0, "strategy": "pocket", "depth": 1.5}
     feat = _load_feature(raw)
     assert isinstance(feat, RectFeature)
     assert feat.width == 30.0
@@ -171,8 +176,7 @@ def test_load_rect_feature():
 
 
 def test_load_circle_feature():
-    raw = {"type": "circle", "x": 50.0, "y": 25.0, "diameter": 8.0,
-           "strategy": "profile", "depth": 2.0}
+    raw = {"type": "circle", "x": 50.0, "y": 25.0, "diameter": 8.0, "strategy": "profile", "depth": 2.0}
     feat = _load_feature(raw)
     assert isinstance(feat, CircleFeature)
     assert feat.diameter == 8.0

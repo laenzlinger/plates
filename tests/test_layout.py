@@ -7,7 +7,6 @@ Key bugs caught from git history:
   - wrong origin in center vs corner mode
 """
 
-
 import subprocess
 from pathlib import Path
 
@@ -30,8 +29,9 @@ from toolpath.vcarve import contour_to_polyline
 
 def _find_roboto() -> str:
     try:
-        r = subprocess.run(["fc-match", "--format=%{file}", "Roboto-Bold"],
-                           capture_output=True, text=True, timeout=5, check=False)
+        r = subprocess.run(
+            ["fc-match", "--format=%{file}", "Roboto-Bold"], capture_output=True, text=True, timeout=5, check=False
+        )
         p = r.stdout.strip()
         if p and Path(p).exists():
             return p
@@ -51,6 +51,7 @@ FONT = _find_roboto()
 
 # === BOUNDING BOX ===
 
+
 def test_bbox_dimensions():
     bb = BBox(10, 5, 30, 20)
     assert bb.width == 20
@@ -64,6 +65,7 @@ def test_bbox_center():
 
 
 # === FEATURE BBOXES ===
+
 
 def test_rect_bbox():
     feat = RectFeature(x=5.0, y=10.0, width=20.0, height=8.0)
@@ -120,6 +122,7 @@ def test_text_bbox_right_align():
 
 # === SCALE CONTOURS ===
 
+
 def test_scale_contours_identity():
     contour = [("move", [(1.0, 2.0)]), ("line", [(3.0, 4.0)])]
     result = _scale_contours([contour], scale=1.0, dx=0.0, dy=0.0)
@@ -148,6 +151,7 @@ def test_scale_contours_scale_and_translate():
 
 
 # === CONTOUR TO POLYLINE ===
+
 
 def test_contour_polyline_lines_only():
     contour = [
@@ -203,10 +207,16 @@ def test_contour_polyline_cubic_bezier_produces_points():
 
 # === TEXT LAYOUT ===
 
+
 def test_resolve_text_produces_glyphs():
     feat = TextFeature(
-        text="AB", x=50.0, y=25.0, align="center",
-        font=FONT, size=8.0, strategy="vcarve",
+        text="AB",
+        x=50.0,
+        y=25.0,
+        align="center",
+        font=FONT,
+        size=8.0,
+        strategy="vcarve",
     )
     layout = resolve_text(feat)
     assert len(layout.glyphs) == 2
@@ -214,8 +224,13 @@ def test_resolve_text_produces_glyphs():
 
 def test_resolve_text_bbox_height_matches_size():
     feat = TextFeature(
-        text="H", x=50.0, y=25.0, align="center",
-        font=FONT, size=8.0, strategy="vcarve",
+        text="H",
+        x=50.0,
+        y=25.0,
+        align="center",
+        font=FONT,
+        size=8.0,
+        strategy="vcarve",
     )
     layout = resolve_text(feat)
     # Cap height should be close to requested size (within 20%)
@@ -225,8 +240,13 @@ def test_resolve_text_bbox_height_matches_size():
 def test_resolve_text_center_align_x():
     """Center-aligned text bbox should be centered on feat.x."""
     feat = TextFeature(
-        text="PLATES", x=40.0, y=15.0, align="center",
-        font=FONT, size=8.0, strategy="vcarve",
+        text="PLATES",
+        x=40.0,
+        y=15.0,
+        align="center",
+        font=FONT,
+        size=8.0,
+        strategy="vcarve",
     )
     layout = resolve_text(feat)
     assert layout.bbox.cx == pytest.approx(40.0, abs=1.0)
@@ -235,8 +255,13 @@ def test_resolve_text_center_align_x():
 def test_resolve_text_center_align_y():
     """Center-aligned text bbox should be centered on feat.y."""
     feat = TextFeature(
-        text="PLATES", x=40.0, y=15.0, align="center",
-        font=FONT, size=8.0, strategy="vcarve",
+        text="PLATES",
+        x=40.0,
+        y=15.0,
+        align="center",
+        font=FONT,
+        size=8.0,
+        strategy="vcarve",
     )
     layout = resolve_text(feat)
     assert layout.bbox.cy == pytest.approx(15.0, abs=1.0)
@@ -244,8 +269,13 @@ def test_resolve_text_center_align_y():
 
 def test_resolve_text_left_align_starts_at_x():
     feat = TextFeature(
-        text="AB", x=10.0, y=15.0, align="left",
-        font=FONT, size=8.0, strategy="vcarve",
+        text="AB",
+        x=10.0,
+        y=15.0,
+        align="left",
+        font=FONT,
+        size=8.0,
+        strategy="vcarve",
     )
     layout = resolve_text(feat)
     assert layout.bbox.xmin == pytest.approx(10.0, abs=0.5)
@@ -253,8 +283,13 @@ def test_resolve_text_left_align_starts_at_x():
 
 def test_resolve_text_right_align_ends_at_x():
     feat = TextFeature(
-        text="AB", x=70.0, y=15.0, align="right",
-        font=FONT, size=8.0, strategy="vcarve",
+        text="AB",
+        x=70.0,
+        y=15.0,
+        align="right",
+        font=FONT,
+        size=8.0,
+        strategy="vcarve",
     )
     layout = resolve_text(feat)
     assert layout.bbox.xmax == pytest.approx(70.0, abs=0.5)
@@ -263,8 +298,12 @@ def test_resolve_text_right_align_ends_at_x():
 def test_resolve_text_larger_size_larger_bbox():
     def bbox_height(size):
         feat = TextFeature(
-            text="H", x=50.0, y=25.0, align="center",
-            font=FONT, size=size,
+            text="H",
+            x=50.0,
+            y=25.0,
+            align="center",
+            font=FONT,
+            size=size,
         )
         return resolve_text(feat).bbox.height
 
@@ -280,8 +319,12 @@ def test_resolve_text_no_font_raises():
 def test_resolve_text_space_handled():
     """Space character should not crash and should produce no glyph outline."""
     feat = TextFeature(
-        text="A B", x=50.0, y=25.0, align="center",
-        font=FONT, size=8.0,
+        text="A B",
+        x=50.0,
+        y=25.0,
+        align="center",
+        font=FONT,
+        size=8.0,
     )
     layout = resolve_text(feat)
     # "A B" → 2 glyphs (A and B), space has no contours
@@ -291,8 +334,12 @@ def test_resolve_text_space_handled():
 def test_resolve_text_contours_are_tuples_of_coords():
     """Each segment point must be a (x, y) tuple, not a bare int."""
     feat = TextFeature(
-        text="P", x=50.0, y=25.0, align="center",
-        font=FONT, size=8.0,
+        text="P",
+        x=50.0,
+        y=25.0,
+        align="center",
+        font=FONT,
+        size=8.0,
     )
     layout = resolve_text(feat)
     for outline, _ in layout.glyphs:

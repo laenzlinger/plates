@@ -16,47 +16,47 @@ from pathlib import Path
 
 from ornament.pgf import PgfOrnament, parse_file
 
-CTAN_BASE     = "https://mirrors.ctan.org/macros/latex/contrib/tkz/pgfornament/generic/vectorian"
+CTAN_BASE = "https://mirrors.ctan.org/macros/latex/contrib/tkz/pgfornament/generic/vectorian"
 CTAN_HAN_BASE = "https://mirrors.ctan.org/macros/latex/contrib/tkz/pgfornament/generic/pgfhan"
 CACHE_DIR = Path.home() / ".cache" / "plates" / "ornaments"
 
 # === ORNAMENT METADATA ===
 
 CORNERS = {
-    6:   "simple floral corner",
-    14:  "leaf spray corner",
-    31:  "simple acanthus corner",
-    32:  "medium acanthus corner",
-    33:  "full acanthus corner",
-    34:  "ornate baroque corner",
-    35:  "flowing floral corner",
-    36:  "thistle corner",
-    38:  "ribbon corner",
-    49:  "bracket corner",
-    52:  "curled bracket corner",
-    61:  "classic Victorian corner (most popular)",
-    62:  "lighter Victorian corner",
-    63:  "leaf corner",
-    64:  "simple leaf corner",
+    6: "simple floral corner",
+    14: "leaf spray corner",
+    31: "simple acanthus corner",
+    32: "medium acanthus corner",
+    33: "full acanthus corner",
+    34: "ornate baroque corner",
+    35: "flowing floral corner",
+    36: "thistle corner",
+    38: "ribbon corner",
+    49: "bracket corner",
+    52: "curled bracket corner",
+    61: "classic Victorian corner (most popular)",
+    62: "lighter Victorian corner",
+    63: "leaf corner",
+    64: "simple leaf corner",
 }
 
 EDGES = {
-    46:  "simple straight rule",
-    47:  "dotted rule",
-    48:  "ornate rule",
-    69:  "floral centre rule",
-    71:  "wavy rule",
-    72:  "beaded rule",
-    73:  "double rule",
-    74:  "triple rule",
-    75:  "rope rule",
-    76:  "chain rule",
-    82:  "simple floral edge",
-    85:  "medium floral edge",
-    86:  "dense floral edge",
-    87:  "leaf edge (most popular)",
-    88:  "fine leaf edge",
-    89:  "bold leaf edge",
+    46: "simple straight rule",
+    47: "dotted rule",
+    48: "ornate rule",
+    69: "floral centre rule",
+    71: "wavy rule",
+    72: "beaded rule",
+    73: "double rule",
+    74: "triple rule",
+    75: "rope rule",
+    76: "chain rule",
+    82: "simple floral edge",
+    85: "medium floral edge",
+    86: "dense floral edge",
+    87: "leaf edge (most popular)",
+    88: "fine leaf edge",
+    89: "bold leaf edge",
 }
 
 DEFAULT_CORNER = 61

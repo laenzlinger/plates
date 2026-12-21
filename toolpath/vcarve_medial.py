@@ -54,6 +54,7 @@ from toolpath.vcarve import contour_to_polyline
 
 # ── CONTOURS → SHAPELY POLYGON ────────────────────────────────────────────────
 
+
 def _make_valid_polygon(pts: list) -> Polygon | None:
     """Build a valid shapely Polygon from a list of points.
 
@@ -61,6 +62,7 @@ def _make_valid_polygon(pts: list) -> Polygon | None:
     Returns None if the result is empty or degenerate.
     """
     import shapely
+
     if len(pts) < 3:
         return None
     try:
@@ -75,6 +77,7 @@ def _make_valid_polygon(pts: list) -> Polygon | None:
             if not polys:
                 return None
             from shapely.ops import unary_union
+
             p = unary_union(polys)
         if p.is_empty or p.area < 1e-6:
             return None
@@ -117,6 +120,7 @@ def contours_to_polygon(contours: list[Contour]) -> Polygon | MultiPolygon | Non
 
 # ── DEPTH FROM INSCRIBED CIRCLE RADIUS ────────────────────────────────────────
 
+
 def _depth_from_radius(radius: float, tool: ToolConfig) -> float:
     """V-carve depth for a given inscribed circle radius.
 
@@ -130,6 +134,7 @@ def _depth_from_radius(radius: float, tool: ToolConfig) -> float:
 
 
 # ── INSCRIBED CIRCLE SWEEP ────────────────────────────────────────────────────
+
 
 def _inscribed_circle_sweep(
     polygon: Polygon | MultiPolygon,
@@ -152,9 +157,7 @@ def _inscribed_circle_sweep(
         List of (x, y, radius) tuples — medial axis points with inscribed
         circle radii. Ordered along the boundary walk.
     """
-    geoms: list[Polygon] = (
-        list(polygon.geoms) if isinstance(polygon, MultiPolygon) else [polygon]
-    )
+    geoms: list[Polygon] = list(polygon.geoms) if isinstance(polygon, MultiPolygon) else [polygon]
 
     result: list[tuple[float, float, float]] = []
     for geom in geoms:
@@ -261,16 +264,14 @@ def _split_medial_segments(
     for seg in segments:
         if len(seg) < 2:
             continue
-        path_len = sum(
-            math.hypot(seg[j][0] - seg[j - 1][0], seg[j][1] - seg[j - 1][1])
-            for j in range(1, len(seg))
-        )
+        path_len = sum(math.hypot(seg[j][0] - seg[j - 1][0], seg[j][1] - seg[j - 1][1]) for j in range(1, len(seg)))
         if path_len >= min_segment_length:
             result.append(seg)
     return result
 
 
 # ── MEDIAL POINTS → GCODE ─────────────────────────────────────────────────────
+
 
 def _emit_medial_points(
     gc: GCode,
@@ -321,6 +322,7 @@ def _emit_medial_points(
 
 
 # ── CENTERLINE → GCODE (kept for line/rect/circle which still use pygeoops) ──
+
 
 def _emit_centerline(
     gc: GCode,
@@ -387,6 +389,7 @@ def _emit_centerline(
 
 
 # ── PUBLIC FUNCTIONS ───────────────────────────────────────────────────────────
+
 
 def vcarve_medial_contours(
     gc: GCode,
@@ -462,7 +465,8 @@ def vcarve_medial_text(
         if not outline.contours:
             continue
         vcarve_medial_contours(
-            gc, outline.contours,
+            gc,
+            outline.contours,
             label="",
             densify_distance=densify_distance,
             min_branch_length=min_branch_length,
@@ -479,7 +483,8 @@ def vcarve_medial_line(gc: GCode, feat: LineFeature, label: str = "line"):
     # Buffer by a tiny amount — enough to get a polygon, small enough
     # that the centerline collapses back to the original line
     thin_poly = LineString([(feat.x1, feat.y1), (feat.x2, feat.y2)]).buffer(
-        0.01, cap_style=2  # flat caps
+        0.01,
+        cap_style=2,  # flat caps
     )
     gc.comment(f"V-carve medial: {label}")
     try:
@@ -506,12 +511,14 @@ def vcarve_medial_rect(gc: GCode, feat: RectFeature, label: str = "rect"):
     centreline runs along the midline of the walls.
     """
     wall = feat.depth  # use depth as wall thickness for rect vcarve
-    outer = Polygon([
-        (feat.x, feat.y),
-        (feat.x + feat.width, feat.y),
-        (feat.x + feat.width, feat.y + feat.height),
-        (feat.x, feat.y + feat.height),
-    ])
+    outer = Polygon(
+        [
+            (feat.x, feat.y),
+            (feat.x + feat.width, feat.y),
+            (feat.x + feat.width, feat.y + feat.height),
+            (feat.x, feat.y + feat.height),
+        ]
+    )
     inner = outer.buffer(-wall / 2)
     ring_poly = outer if inner.is_empty else outer.difference(inner)
 

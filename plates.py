@@ -22,11 +22,11 @@ from toolpath.common import GCode
 def _vcarve_kwargs(tool: cfg.ToolConfig, feat=None) -> dict:
     densify = tool.vcarve_densify
     min_branch = tool.vcarve_min_branch
-    if feat is not None and hasattr(feat, 'vcarve_densify') and feat.vcarve_densify is not None:
+    if feat is not None and hasattr(feat, "vcarve_densify") and feat.vcarve_densify is not None:
         densify = feat.vcarve_densify
-    if feat is not None and hasattr(feat, 'vcarve_min_branch') and feat.vcarve_min_branch is not None:
+    if feat is not None and hasattr(feat, "vcarve_min_branch") and feat.vcarve_min_branch is not None:
         min_branch = feat.vcarve_min_branch
-    return {'densify_distance': densify, 'min_branch_length': min_branch}
+    return {"densify_distance": densify, "min_branch_length": min_branch}
 
 
 def generate_gcode(conf: cfg.Config, layouts: dict, heightmap=None) -> str:
@@ -41,6 +41,7 @@ def generate_gcode(conf: cfg.Config, layouts: dict, heightmap=None) -> str:
     """
     if heightmap is not None:
         from toolpath.heightmap import HeightMapGCode
+
         gc = HeightMapGCode(conf.tool, heightmap)
     else:
         gc = GCode(conf.tool)
@@ -93,14 +94,20 @@ def generate_gcode(conf: cfg.Config, layouts: dict, heightmap=None) -> str:
 
         elif isinstance(feat, cfg.FrameFeature):
             from ornament.frame import FrameConfig, build_frame
+
             fc = FrameConfig(
-                corner=feat.corner, edge=feat.edge,
+                corner=feat.corner,
+                edge=feat.edge,
                 collection=feat.collection,
                 edge_collection=feat.edge_collection,
                 margin=feat.margin,
-                corner_size=feat.corner_size, edge_thickness=feat.edge_thickness,
-                tile=feat.tile, tile_h=feat.tile_h, tile_v=feat.tile_v,
-                corner_raw=feat.corner_raw, edge_flip_y=feat.edge_flip_y,
+                corner_size=feat.corner_size,
+                edge_thickness=feat.edge_thickness,
+                tile=feat.tile,
+                tile_h=feat.tile_h,
+                tile_v=feat.tile_v,
+                corner_raw=feat.corner_raw,
+                edge_flip_y=feat.edge_flip_y,
                 edge_scale=feat.edge_scale,
             )
             print(f"  Fetching ornaments {feat.corner} + {feat.edge} from CTAN (cached after first run)...")
@@ -184,23 +191,21 @@ def validate_gcode(gcode: str) -> list[str]:
 
 
 def main():
-    p = argparse.ArgumentParser(
-        description="Generate G-code and SVG preview for engraved plates"
-    )
+    p = argparse.ArgumentParser(description="Generate G-code and SVG preview for engraved plates")
     p.add_argument("config", help="Path to plate YAML config file")
-    p.add_argument("--output-dir", default=None,
-                   help="Output directory (default: same as config file)")
-    p.add_argument("--gcode-only", action="store_true",
-                   help="Only generate G-code, skip SVG preview")
-    p.add_argument("--preview-only", action="store_true",
-                   help="Only generate SVG preview, skip G-code")
-    p.add_argument("--stdout", action="store_true",
-                   help="Print G-code to stdout instead of writing to file")
-    p.add_argument("--heightmap", default=None, metavar="FILE",
-                   help="JSON height map file for surface Z compensation. "
-                        "Produced by engrave-setup.py. When supplied, all "
-                        "cutting moves are offset by the interpolated surface "
-                        "height at each XY position.")
+    p.add_argument("--output-dir", default=None, help="Output directory (default: same as config file)")
+    p.add_argument("--gcode-only", action="store_true", help="Only generate G-code, skip SVG preview")
+    p.add_argument("--preview-only", action="store_true", help="Only generate SVG preview, skip G-code")
+    p.add_argument("--stdout", action="store_true", help="Print G-code to stdout instead of writing to file")
+    p.add_argument(
+        "--heightmap",
+        default=None,
+        metavar="FILE",
+        help="JSON height map file for surface Z compensation. "
+        "Produced by engrave-setup.py. When supplied, all "
+        "cutting moves are offset by the interpolated surface "
+        "height at each XY position.",
+    )
     args = p.parse_args()
 
     # Load config
@@ -223,13 +228,15 @@ def main():
     heightmap = None
     if args.heightmap:
         from toolpath.heightmap import HeightMap
+
         print(f"Loading height map {args.heightmap}...")
         heightmap = HeightMap.load(args.heightmap)
-        print(f"  Grid: {heightmap.rows}x{heightmap.cols} points "
-              f"({heightmap.x_min:.1f}..{heightmap.x_max:.1f} X, "
-              f"{heightmap.y_min:.1f}..{heightmap.y_max:.1f} Y)")
-        print(f"  Max deviation: {heightmap.max_deviation:.3f}mm  "
-              f"Mean offset: {heightmap.mean_offset:.3f}mm")
+        print(
+            f"  Grid: {heightmap.rows}x{heightmap.cols} points "
+            f"({heightmap.x_min:.1f}..{heightmap.x_max:.1f} X, "
+            f"{heightmap.y_min:.1f}..{heightmap.y_max:.1f} Y)"
+        )
+        print(f"  Max deviation: {heightmap.max_deviation:.3f}mm  Mean offset: {heightmap.mean_offset:.3f}mm")
 
     # G-code
     if not args.preview_only:

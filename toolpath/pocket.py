@@ -17,6 +17,7 @@ from toolpath.common import GCode
 
 # === PROFILE CUTS ===
 
+
 def profile_rect(gc: GCode, feat: RectFeature, label: str = "rect"):
     """Profile cut around a rectangle (through cut)."""
     t = gc.tool
@@ -26,10 +27,7 @@ def profile_rect(gc: GCode, feat: RectFeature, label: str = "rect"):
     hh = feat.height / 2 - t.tool_radius
 
     if hw <= 0 or hh <= 0:
-        raise ValueError(
-            f"Tool diameter {t.end_mill_dia}mm too large for rect "
-            f"{feat.width}x{feat.height}mm"
-        )
+        raise ValueError(f"Tool diameter {t.end_mill_dia}mm too large for rect {feat.width}x{feat.height}mm")
 
     gc.comment(f"Profile: {label} {feat.width}x{feat.height}mm")
     gc.spiral_rect(cx, cy, hw, hh, feat.depth)
@@ -66,14 +64,17 @@ def _peck_drill(gc: GCode, total_depth: float):
 
 # === POCKET CUTS ===
 
+
 def pocket_rect(gc: GCode, feat: RectFeature, label: str = "rect pocket"):
     """Pocket a rectangle to a given depth using contour-parallel passes."""
-    poly = Polygon([
-        (feat.x, feat.y),
-        (feat.x + feat.width, feat.y),
-        (feat.x + feat.width, feat.y + feat.height),
-        (feat.x, feat.y + feat.height),
-    ])
+    poly = Polygon(
+        [
+            (feat.x, feat.y),
+            (feat.x + feat.width, feat.y),
+            (feat.x + feat.width, feat.y + feat.height),
+            (feat.x, feat.y + feat.height),
+        ]
+    )
     gc.comment(f"Pocket: {label} {feat.width}x{feat.height}mm depth={feat.depth}mm")
     _pocket_polygon(gc, poly, feat.depth)
 
@@ -97,6 +98,7 @@ def pocket_text(gc: GCode, layout: TextLayout, depth: float, label: str = "text 
                 continue
             try:
                 from toolpath.vcarve_medial import _make_valid_polygon
+
                 poly = _make_valid_polygon(poly_pts)
                 if poly is None:
                     continue
@@ -112,7 +114,7 @@ def _pocket_polygon(gc: GCode, poly: Polygon, depth: float):
     polygon degenerates, then cuts each offset contour.
     """
     t = gc.tool
-    step = t.end_mill_dia * 0.4   # 40% stepover
+    step = t.end_mill_dia * 0.4  # 40% stepover
 
     # Build list of offset polygons from outside in
     offsets: list[Polygon | MultiPolygon] = []
@@ -135,11 +137,7 @@ def _pocket_polygon(gc: GCode, poly: Polygon, depth: float):
 
         # Cut from inside out (better chip clearing)
         for poly_offset in reversed(offsets):
-            geoms = (
-                list(poly_offset.geoms)
-                if isinstance(poly_offset, MultiPolygon)
-                else [poly_offset]
-            )
+            geoms = list(poly_offset.geoms) if isinstance(poly_offset, MultiPolygon) else [poly_offset]
             for geom in geoms:
                 coords = list(geom.exterior.coords)
                 if len(coords) < 2:
@@ -164,7 +162,6 @@ def _pocket_polygon(gc: GCode, poly: Polygon, depth: float):
         for x, y in coords[1:]:
             gc.feed_xy(x, y)
         gc.safe_lift()
-
 
 
 def pocket_vcarve_text(
@@ -197,7 +194,7 @@ def pocket_vcarve_text(
 
     # === TOOL CHANGE ===
     gc.safe_lift()
-    gc.emit("G53 G0 Z0")           # retract to machine Z home
+    gc.emit("G53 G0 Z0")  # retract to machine Z home
     gc.emit(f"G53 G0 X{gc.tool.tool_change_x:.0f} Y{gc.tool.tool_change_y:.0f}")
     gc.emit("M5")
     gc.emit("M6 T2")
@@ -212,7 +209,8 @@ def pocket_vcarve_text(
         if not outline.contours:
             continue
         vcarve_medial_contours(
-            gc, outline.contours,
+            gc,
+            outline.contours,
             label="",
             densify_distance=densify_distance,
             min_branch_length=min_branch_length,

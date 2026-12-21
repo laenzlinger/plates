@@ -26,6 +26,7 @@ from config import (
 
 # === BOUNDING BOX ===
 
+
 @dataclass
 class BBox:
     xmin: float
@@ -64,15 +65,16 @@ Contour = list[tuple[str, list[tuple[float, float]]]]
 @dataclass
 class GlyphOutline:
     contours: list[Contour]
-    advance_width: float    # in font units
+    advance_width: float  # in font units
 
 
 @dataclass
 class TextLayout:
     """Resolved text: list of (glyph_outline, x_offset) pairs, scaled to mm."""
+
     glyphs: list[tuple[GlyphOutline, float]]  # (outline, x_offset_mm)
     bbox: BBox
-    scale: float            # font_units → mm
+    scale: float  # font_units → mm
 
 
 # === FONT CACHE ===
@@ -95,7 +97,7 @@ def _recording_to_contours(recording: list) -> list[Contour]:
         if op == "moveTo":
             if current:
                 contours.append(current)
-            current = [("move", [args[0]])]   # args[0] is (x, y) tuple
+            current = [("move", [args[0]])]  # args[0] is (x, y) tuple
         elif op == "lineTo":
             current.append(("line", [args[0]]))
         elif op == "qCurveTo":
@@ -115,6 +117,7 @@ def _recording_to_contours(recording: list) -> list[Contour]:
 
 def _scale_contours(contours: list[Contour], scale: float, dx: float, dy: float) -> list[Contour]:
     """Scale and translate contours."""
+
     def transform(pt):
         return (pt[0] * scale + dx, pt[1] * scale + dy)
 
@@ -144,9 +147,11 @@ def _get_glyph_contours(glyph_set, glyph_name: str) -> list[Contour]:
                 comp_contours = _get_glyph_contours(glyph_set, comp_name)
                 # Apply component transform (xx, yx, xy, yy, dx, dy)
                 xx, yx, xy, yy, dx, dy = transform
+
                 def apply_transform(pt, xx=xx, yx=yx, xy=xy, yy=yy, dx=dx, dy=dy):
                     x, y = pt
                     return (xx * x + xy * y + dx, yx * x + yy * y + dy)
+
                 for contour in comp_contours:
                     new: Contour = []
                     for seg_type, pts in contour:
@@ -244,6 +249,7 @@ def resolve_text(feat: TextFeature) -> TextLayout:
 
 # === FEATURE BOUNDING BOXES ===
 
+
 def feature_bbox(feat: Feature) -> BBox:
     """Return bounding box for a feature (without font resolution)."""
     if isinstance(feat, TextFeature):
@@ -263,7 +269,9 @@ def feature_bbox(feat: Feature) -> BBox:
         return BBox(feat.x - r, feat.y - r, feat.x + r, feat.y + r)
     elif isinstance(feat, LineFeature):
         return BBox(
-            min(feat.x1, feat.x2), min(feat.y1, feat.y2),
-            max(feat.x1, feat.x2), max(feat.y1, feat.y2),
+            min(feat.x1, feat.x2),
+            min(feat.y1, feat.y2),
+            max(feat.x1, feat.x2),
+            max(feat.y1, feat.y2),
         )
     raise ValueError(f"Unknown feature type: {feat}")

@@ -38,6 +38,7 @@ _BARE_BBOX = re.compile(rf"^\s*({_NUM})\s+({_NUM})\s+({_NUM})\s+({_NUM})\s*$")
 @dataclass
 class PgfOrnament:
     """Parsed pgf ornament: bounding box + contours."""
+
     x_min: float
     y_min: float
     x_max: float
@@ -135,8 +136,7 @@ def parse(text: str) -> PgfOrnament:
             x_min, y_min = min(all_x), min(all_y)
             x_max, y_max = max(all_x), max(all_y)
 
-    return PgfOrnament(x_min=x_min, y_min=y_min, x_max=x_max, y_max=y_max,
-                       contours=contours)
+    return PgfOrnament(x_min=x_min, y_min=y_min, x_max=x_max, y_max=y_max, contours=contours)
 
 
 def parse_file(path: str | Path) -> PgfOrnament:
@@ -157,6 +157,7 @@ def _tokenize(text: str) -> list[str]:
 
 # === GEOMETRIC TRANSFORMS ===
 
+
 def _transform_contours(
     contours: list[Contour],
     scale: float,
@@ -172,6 +173,7 @@ def _transform_contours(
     Flips are applied before translation, around the ornament's own origin.
     ref_w / ref_h are the unscaled ornament dimensions (used for flip offsets).
     """
+
     def tx(x, y):
         if flip_x:
             x = ref_w - x

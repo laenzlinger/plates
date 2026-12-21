@@ -26,6 +26,7 @@ from toolpath.vcarve import vcarve_line
 
 # === HELPERS ===
 
+
 def make_tool(**kwargs) -> ToolConfig:
     defaults = {
         "vbit_angle": 60.0,
@@ -95,8 +96,8 @@ def rapid_xy_while_below_zero(moves: list[dict]) -> list[dict]:
 
 # === GCODE EMITTER ===
 
-class TestGCodeEmitter:
 
+class TestGCodeEmitter:
     def test_safe_lift_emits_safe_z(self):
         gc = GCode(make_tool(safe_z=5.0))
         gc._current_z = -2.0
@@ -151,8 +152,8 @@ class TestGCodeEmitter:
 
 # === HELICAL CIRCLE ===
 
-class TestHelicalCircle:
 
+class TestHelicalCircle:
     def setup_method(self):
         self.tool = make_tool(depth_per_pass=0.5, safe_z=5.0, retract_z=1.0)
 
@@ -169,8 +170,7 @@ class TestHelicalCircle:
         # First cutting move (arc) must start from retract_z, not from 0 or safe_z
         next(m for m in moves if m["type"] == "arc_cw")
         # The arc descends from retract_z; previous Z must be retract_z
-        retract_moves = [m for m in moves if m["type"] == "rapid" and
-                         abs(m["Z"] - self.tool.retract_z) < 0.01]
+        retract_moves = [m for m in moves if m["type"] == "rapid" and abs(m["Z"] - self.tool.retract_z) < 0.01]
         assert len(retract_moves) >= 1
 
     def test_no_rapid_xy_below_zero(self):
@@ -209,8 +209,8 @@ class TestHelicalCircle:
 
 # === SPIRAL RECTANGLE ===
 
-class TestSpiralRect:
 
+class TestSpiralRect:
     def setup_method(self):
         self.tool = make_tool(depth_per_pass=0.3, safe_z=5.0, retract_z=1.0)
 
@@ -258,48 +258,42 @@ class TestSpiralRect:
 
 # === PROFILE CUTS ===
 
-class TestProfileRect:
 
+class TestProfileRect:
     def test_reaches_depth(self):
         tool = make_tool(depth_per_pass=0.5, end_mill_dia=3.0)
         gc = GCode(tool)
-        feat = RectFeature(x=0.0, y=0.0, width=30.0, height=20.0,
-                           strategy="profile", depth=2.0)
+        feat = RectFeature(x=0.0, y=0.0, width=30.0, height=20.0, strategy="profile", depth=2.0)
         profile_rect(gc, feat)
         assert min_z(parse_moves(gc.output())) == pytest.approx(-2.0, abs=0.01)
 
     def test_no_unsafe_rapids(self):
         tool = make_tool(depth_per_pass=0.5, end_mill_dia=3.0)
         gc = GCode(tool)
-        feat = RectFeature(x=0.0, y=0.0, width=30.0, height=20.0,
-                           strategy="profile", depth=2.0)
+        feat = RectFeature(x=0.0, y=0.0, width=30.0, height=20.0, strategy="profile", depth=2.0)
         profile_rect(gc, feat)
         assert rapid_xy_while_below_zero(parse_moves(gc.output())) == []
 
     def test_tool_too_large_raises(self):
         tool = make_tool(end_mill_dia=20.0)
         gc = GCode(tool)
-        feat = RectFeature(x=0.0, y=0.0, width=10.0, height=10.0,
-                           strategy="profile", depth=1.0)
+        feat = RectFeature(x=0.0, y=0.0, width=10.0, height=10.0, strategy="profile", depth=1.0)
         with pytest.raises(ValueError, match="too large"):
             profile_rect(gc, feat)
 
 
 class TestProfileCircle:
-
     def test_reaches_depth(self):
         tool = make_tool(depth_per_pass=0.5, end_mill_dia=3.0)
         gc = GCode(tool)
-        feat = CircleFeature(x=50.0, y=25.0, diameter=20.0,
-                              strategy="profile", depth=2.0)
+        feat = CircleFeature(x=50.0, y=25.0, diameter=20.0, strategy="profile", depth=2.0)
         profile_circle(gc, feat)
         assert min_z(parse_moves(gc.output())) == pytest.approx(-2.0, abs=0.01)
 
     def test_no_unsafe_rapids(self):
         tool = make_tool(depth_per_pass=0.5, end_mill_dia=3.0)
         gc = GCode(tool)
-        feat = CircleFeature(x=50.0, y=25.0, diameter=20.0,
-                              strategy="profile", depth=2.0)
+        feat = CircleFeature(x=50.0, y=25.0, diameter=20.0, strategy="profile", depth=2.0)
         profile_circle(gc, feat)
         assert rapid_xy_while_below_zero(parse_moves(gc.output())) == []
 
@@ -307,8 +301,7 @@ class TestProfileCircle:
         """Hole ≤ tool diameter should plunge drill (G1 Z), not arc."""
         tool = make_tool(end_mill_dia=6.0, depth_per_pass=0.5)
         gc = GCode(tool)
-        feat = CircleFeature(x=50.0, y=25.0, diameter=4.0,
-                              strategy="profile", depth=2.0)
+        feat = CircleFeature(x=50.0, y=25.0, diameter=4.0, strategy="profile", depth=2.0)
         profile_circle(gc, feat)
         moves = parse_moves(gc.output())
         arcs = [m for m in moves if m["type"] == "arc_cw"]
@@ -317,8 +310,8 @@ class TestProfileCircle:
 
 # === VCARVE LINE ===
 
-class TestVcarveLine:
 
+class TestVcarveLine:
     def test_vcarve_line_reaches_depth(self):
         tool = make_tool(vbit_depth_max=1.5)
         gc = GCode(tool)
@@ -347,52 +340,48 @@ class TestVcarveLine:
 
 # === POCKET CUTS ===
 
-class TestPocketRect:
 
+class TestPocketRect:
     def test_reaches_depth(self):
         tool = make_tool(depth_per_pass=0.3, end_mill_dia=3.0)
         gc = GCode(tool)
-        feat = RectFeature(x=5.0, y=5.0, width=30.0, height=20.0,
-                           strategy="pocket", depth=1.0)
+        feat = RectFeature(x=5.0, y=5.0, width=30.0, height=20.0, strategy="pocket", depth=1.0)
         pocket_rect(gc, feat)
         assert min_z(parse_moves(gc.output())) == pytest.approx(-1.0, abs=0.01)
 
     def test_no_unsafe_rapids(self):
         tool = make_tool(depth_per_pass=0.3, end_mill_dia=3.0)
         gc = GCode(tool)
-        feat = RectFeature(x=5.0, y=5.0, width=30.0, height=20.0,
-                           strategy="pocket", depth=1.0)
+        feat = RectFeature(x=5.0, y=5.0, width=30.0, height=20.0, strategy="pocket", depth=1.0)
         pocket_rect(gc, feat)
         assert rapid_xy_while_below_zero(parse_moves(gc.output())) == []
 
 
 class TestPocketCircle:
-
     def test_reaches_depth(self):
         tool = make_tool(depth_per_pass=0.3, end_mill_dia=3.0)
         gc = GCode(tool)
-        feat = CircleFeature(x=50.0, y=25.0, diameter=20.0,
-                              strategy="pocket", depth=1.0)
+        feat = CircleFeature(x=50.0, y=25.0, diameter=20.0, strategy="pocket", depth=1.0)
         pocket_circle(gc, feat)
         assert min_z(parse_moves(gc.output())) == pytest.approx(-1.0, abs=0.01)
 
     def test_no_unsafe_rapids(self):
         tool = make_tool(depth_per_pass=0.3, end_mill_dia=3.0)
         gc = GCode(tool)
-        feat = CircleFeature(x=50.0, y=25.0, diameter=20.0,
-                              strategy="pocket", depth=1.0)
+        feat = CircleFeature(x=50.0, y=25.0, diameter=20.0, strategy="pocket", depth=1.0)
         pocket_circle(gc, feat)
         assert rapid_xy_while_below_zero(parse_moves(gc.output())) == []
 
 
-
 # === ROUNDED RECT ===
+
 
 class TestRoundedRectPolygon:
     """Tests for the _rounded_rect_polygon geometry helper."""
 
     def _pts(self, sharp_corner, r=3.0, w=20.0, h=8.0):
         from toolpath.vcarve import _rounded_rect_polygon
+
         return _rounded_rect_polygon(0.0, 0.0, w, h, sharp_corner, r)
 
     def test_returns_closed_polygon(self):
@@ -407,21 +396,25 @@ class TestRoundedRectPolygon:
     def test_sharp_corner_bottom_left_exact(self):
         """bottom-left sharp corner must be exactly at (x, y)."""
         from toolpath.vcarve import _rounded_rect_polygon
+
         pts = _rounded_rect_polygon(5.0, 3.0, 20.0, 8.0, "bottom-left", 3.0)
         assert (5.0, 3.0) in pts
 
     def test_sharp_corner_bottom_right_exact(self):
         from toolpath.vcarve import _rounded_rect_polygon
+
         pts = _rounded_rect_polygon(0.0, 0.0, 20.0, 8.0, "bottom-right", 3.0)
         assert (20.0, 0.0) in pts
 
     def test_sharp_corner_top_left_exact(self):
         from toolpath.vcarve import _rounded_rect_polygon
+
         pts = _rounded_rect_polygon(0.0, 0.0, 20.0, 8.0, "top-left", 3.0)
         assert (0.0, 8.0) in pts
 
     def test_sharp_corner_top_right_exact(self):
         from toolpath.vcarve import _rounded_rect_polygon
+
         pts = _rounded_rect_polygon(0.0, 0.0, 20.0, 8.0, "top-right", 3.0)
         assert (20.0, 8.0) in pts
 
@@ -430,27 +423,28 @@ class TestRoundedRectPolygon:
         x, y, w, h = 2.0, 3.0, 20.0, 8.0
         for sharp in ("top-left", "top-right", "bottom-left", "bottom-right"):
             from toolpath.vcarve import _rounded_rect_polygon
+
             pts = _rounded_rect_polygon(x, y, w, h, sharp, 3.0)
             for px, py in pts:
-                assert x - 1e-6 <= px <= x + w + 1e-6, \
-                    f"X={px:.3f} out of [{x}, {x+w}] for sharp={sharp}"
-                assert y - 1e-6 <= py <= y + h + 1e-6, \
-                    f"Y={py:.3f} out of [{y}, {y+h}] for sharp={sharp}"
+                assert x - 1e-6 <= px <= x + w + 1e-6, f"X={px:.3f} out of [{x}, {x + w}] for sharp={sharp}"
+                assert y - 1e-6 <= py <= y + h + 1e-6, f"Y={py:.3f} out of [{y}, {y + h}] for sharp={sharp}"
 
     def test_rounded_corners_are_not_at_bbox_corners(self):
         """Rounded corners must not reach the exact bbox corner."""
         from toolpath.vcarve import _rounded_rect_polygon
+
         r = 3.0
         pts = _rounded_rect_polygon(0.0, 0.0, 20.0, 8.0, "bottom-left", r)
         pt_set = {(round(px, 6), round(py, 6)) for px, py in pts}
         # These three corners should NOT appear as exact points
-        assert (0.0, 8.0) not in pt_set,  "top-left should be rounded"
+        assert (0.0, 8.0) not in pt_set, "top-left should be rounded"
         assert (20.0, 0.0) not in pt_set, "bottom-right should be rounded"
         assert (20.0, 8.0) not in pt_set, "top-right should be rounded"
 
     def test_four_sharp_corners_give_same_bbox(self):
         """All four sharp_corner variants must span the same bounding box."""
         from toolpath.vcarve import _rounded_rect_polygon
+
         x, y, w, h = 0.0, 0.0, 20.0, 8.0
         for sharp in ("top-left", "top-right", "bottom-left", "bottom-right"):
             pts = _rounded_rect_polygon(x, y, w, h, sharp, 3.0)
@@ -464,6 +458,7 @@ class TestRoundedRectPolygon:
     def test_zero_radius_gives_rectangle(self):
         """With r=0 all corners are sharp — outline should hit all four corners."""
         from toolpath.vcarve import _rounded_rect_polygon
+
         pts = _rounded_rect_polygon(0.0, 0.0, 10.0, 5.0, "bottom-left", 0.0)
         pt_set = {(round(px, 4), round(py, 4)) for px, py in pts}
         for corner in [(0.0, 0.0), (10.0, 0.0), (10.0, 5.0), (0.0, 5.0)]:
@@ -475,15 +470,21 @@ class TestVcarveRoundedRect:
 
     def _make_feat(self, sharp_corner="bottom-left", w=20.0, h=7.0, r=3.0):
         from config import RoundedRectFeature
+
         return RoundedRectFeature(
-            x=0.0, y=0.0, width=w, height=h,
-            sharp_corner=sharp_corner, corner_radius=r,
+            x=0.0,
+            y=0.0,
+            width=w,
+            height=h,
+            sharp_corner=sharp_corner,
+            corner_radius=r,
         )
 
     def test_produces_gcode_output(self):
         tool = make_tool(vbit_depth_max=0.3, vbit_angle=60.0)
         gc = GCode(tool)
         from toolpath.vcarve import vcarve_rounded_rect
+
         vcarve_rounded_rect(gc, self._make_feat())
         assert len(gc.lines) > 0
 
@@ -492,6 +493,7 @@ class TestVcarveRoundedRect:
             tool = make_tool(vbit_depth_max=0.3, vbit_angle=60.0)
             gc = GCode(tool)
             from toolpath.vcarve import vcarve_rounded_rect
+
             vcarve_rounded_rect(gc, self._make_feat(sharp_corner=sharp))
             moves = parse_moves(gc.output())
             assert len(moves) > 0, f"No moves for sharp_corner={sharp}"
@@ -500,16 +502,19 @@ class TestVcarveRoundedRect:
         tool = make_tool(vbit_depth_max=0.3, vbit_angle=60.0)
         gc = GCode(tool)
         from toolpath.vcarve import vcarve_rounded_rect
+
         vcarve_rounded_rect(gc, self._make_feat())
         moves = parse_moves(gc.output())
         for m in moves:
-            assert m["Z"] >= -tool.vbit_depth_max - 0.001, \
+            assert m["Z"] >= -tool.vbit_depth_max - 0.001, (
                 f"Z={m['Z']:.4f} exceeds vbit_depth_max={tool.vbit_depth_max}"
+            )
 
     def test_no_unsafe_rapids(self):
         tool = make_tool(vbit_depth_max=0.3, vbit_angle=60.0)
         gc = GCode(tool)
         from toolpath.vcarve import vcarve_rounded_rect
+
         vcarve_rounded_rect(gc, self._make_feat())
         assert rapid_xy_while_below_zero(parse_moves(gc.output())) == []
 
@@ -517,6 +522,7 @@ class TestVcarveRoundedRect:
         tool = make_tool(vbit_depth_max=0.3, vbit_angle=60.0, safe_z=5.0)
         gc = GCode(tool)
         from toolpath.vcarve import vcarve_rounded_rect
+
         vcarve_rounded_rect(gc, self._make_feat())
         moves = parse_moves(gc.output())
         assert moves[-1]["Z"] == pytest.approx(tool.safe_z)
@@ -526,19 +532,24 @@ class TestVcarveRoundedRect:
         gc = GCode(tool)
         gc.header("test", "alu")
         from toolpath.vcarve import vcarve_rounded_rect
+
         vcarve_rounded_rect(gc, self._make_feat())
         gc.footer()
         from plates import validate_gcode
+
         errors = validate_gcode(gc.output())
         assert errors == [], f"Validation errors: {errors}"
 
     def test_config_loads_from_yaml_dict(self):
         """_load_feature must produce a RoundedRectFeature from a YAML dict."""
         from config import RoundedRectFeature, _load_feature
+
         raw = {
             "type": "rounded_rect",
-            "x": 5.0, "y": 10.0,
-            "width": 18.0, "height": 6.0,
+            "x": 5.0,
+            "y": 10.0,
+            "width": 18.0,
+            "height": 6.0,
             "sharp_corner": "top-right",
             "corner_radius": 2.5,
         }
@@ -551,10 +562,13 @@ class TestVcarveRoundedRect:
     def test_config_defaults(self):
         """corner_radius and sharp_corner must have sensible defaults."""
         from config import RoundedRectFeature, _load_feature
+
         raw = {
             "type": "rounded_rect",
-            "x": 0.0, "y": 0.0,
-            "width": 16.0, "height": 6.0,
+            "x": 0.0,
+            "y": 0.0,
+            "width": 16.0,
+            "height": 6.0,
         }
         feat = _load_feature(raw)
         assert isinstance(feat, RoundedRectFeature)

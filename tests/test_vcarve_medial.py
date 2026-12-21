@@ -33,6 +33,7 @@ from toolpath.vcarve_medial import (
 
 # === HELPERS ===
 
+
 def make_tool(**kwargs) -> ToolConfig:
     defaults = {
         "vbit_angle": 60.0,
@@ -95,8 +96,8 @@ def rect_contour(x, y, w, h) -> Contour:
 
 # === DEPTH FROM RADIUS ===
 
-class TestDepthFromRadius:
 
+class TestDepthFromRadius:
     def test_60deg_vbit(self):
         """60° V-bit: depth = radius / tan(30°) = radius * sqrt(3)"""
         tool = make_tool(vbit_angle=60.0, vbit_depth_max=10.0)
@@ -127,8 +128,8 @@ class TestDepthFromRadius:
 
 # === CONTOURS TO POLYGON ===
 
-class TestContoursToPolygon:
 
+class TestContoursToPolygon:
     def test_simple_rect(self):
         contours = [rect_contour(0, 0, 10, 5)]
         poly = contours_to_polygon(contours)
@@ -161,8 +162,8 @@ class TestContoursToPolygon:
 
 # === VCARVE MEDIAL CONTOURS ===
 
-class TestVcarveMedialContours:
 
+class TestVcarveMedialContours:
     def test_produces_gcode(self):
         tool = make_tool()
         gc = GCode(tool)
@@ -190,7 +191,7 @@ class TestVcarveMedialContours:
     def test_z_varies_not_constant(self):
         """For a non-uniform polygon, Z should vary along the centreline."""
         # L-shape: different widths in different parts
-        l_pts = [(0,0),(4,0),(4,3),(2,3),(2,6),(0,6),(0,0)]
+        l_pts = [(0, 0), (4, 0), (4, 3), (2, 3), (2, 6), (0, 6), (0, 0)]
         contour: Contour = [("move", [l_pts[0]])] + [("line", [p]) for p in l_pts[1:]] + [("close", [])]
         tool = make_tool(vbit_depth_max=5.0)
         gc = GCode(tool)
@@ -217,8 +218,8 @@ class TestVcarveMedialContours:
 
 # === VCARVE MEDIAL LINE ===
 
-class TestVcarveMedialLine:
 
+class TestVcarveMedialLine:
     def test_line_produces_gcode(self):
         tool = make_tool()
         gc = GCode(tool)
@@ -244,29 +245,26 @@ class TestVcarveMedialLine:
 
 # === VCARVE MEDIAL RECT ===
 
-class TestVcarveMedialRect:
 
+class TestVcarveMedialRect:
     def test_rect_produces_gcode(self):
         tool = make_tool()
         gc = GCode(tool)
-        feat = RectFeature(x=5.0, y=5.0, width=30.0, height=20.0,
-                           strategy="vcarve", depth=1.5)
+        feat = RectFeature(x=5.0, y=5.0, width=30.0, height=20.0, strategy="vcarve", depth=1.5)
         vcarve_medial_rect(gc, feat)
         assert any("G1" in line for line in gc.lines)
 
     def test_rect_no_unsafe_rapids(self):
         tool = make_tool()
         gc = GCode(tool)
-        feat = RectFeature(x=5.0, y=5.0, width=30.0, height=20.0,
-                           strategy="vcarve", depth=1.5)
+        feat = RectFeature(x=5.0, y=5.0, width=30.0, height=20.0, strategy="vcarve", depth=1.5)
         vcarve_medial_rect(gc, feat)
         assert rapid_xy_below_zero(gc.output()) == []
 
     def test_rect_z_within_max_depth(self):
         tool = make_tool(vbit_depth_max=2.0)
         gc = GCode(tool)
-        feat = RectFeature(x=0.0, y=0.0, width=30.0, height=20.0,
-                           strategy="vcarve", depth=2.0)
+        feat = RectFeature(x=0.0, y=0.0, width=30.0, height=20.0, strategy="vcarve", depth=2.0)
         vcarve_medial_rect(gc, feat)
         z_vals = [z for z in parse_z_values(gc.output()) if z < 0]
         assert all(z >= -2.001 for z in z_vals)
@@ -274,21 +272,19 @@ class TestVcarveMedialRect:
 
 # === VCARVE MEDIAL CIRCLE ===
 
-class TestVcarveMedialCircle:
 
+class TestVcarveMedialCircle:
     def test_circle_produces_gcode(self):
         tool = make_tool()
         gc = GCode(tool)
-        feat = CircleFeature(x=50.0, y=25.0, diameter=20.0,
-                              strategy="vcarve", depth=1.5)
+        feat = CircleFeature(x=50.0, y=25.0, diameter=20.0, strategy="vcarve", depth=1.5)
         vcarve_medial_circle(gc, feat)
         assert any("G1" in line for line in gc.lines)
 
     def test_circle_no_unsafe_rapids(self):
         tool = make_tool()
         gc = GCode(tool)
-        feat = CircleFeature(x=50.0, y=25.0, diameter=20.0,
-                              strategy="vcarve", depth=1.5)
+        feat = CircleFeature(x=50.0, y=25.0, diameter=20.0, strategy="vcarve", depth=1.5)
         vcarve_medial_circle(gc, feat)
         assert rapid_xy_below_zero(gc.output()) == []
 
@@ -296,18 +292,17 @@ class TestVcarveMedialCircle:
 # === VCARVE MEDIAL TEXT ===
 
 
-
 def _find_roboto() -> str:
     try:
-        r = subprocess.run(["fc-match", "--format=%{file}", "Roboto-Bold"],
-                           capture_output=True, text=True, timeout=5, check=False)
+        r = subprocess.run(
+            ["fc-match", "--format=%{file}", "Roboto-Bold"], capture_output=True, text=True, timeout=5, check=False
+        )
         p = r.stdout.strip()
         if p and _Path(p).exists():
             return p
     except (OSError, subprocess.SubprocessError):
         pass
-    for c in ["/usr/share/fonts/TTF/Roboto-Bold.ttf",
-              "/usr/share/fonts/truetype/roboto/Roboto-Bold.ttf"]:
+    for c in ["/usr/share/fonts/TTF/Roboto-Bold.ttf", "/usr/share/fonts/truetype/roboto/Roboto-Bold.ttf"]:
         if _Path(c).exists():
             return c
     return "/usr/share/fonts/TTF/Roboto-Bold.ttf"
@@ -317,14 +312,13 @@ _ROBOTO = _find_roboto()
 
 
 class TestVcarveMedialText:
-
     FONT = _ROBOTO
 
     def test_text_produces_gcode(self):
         from config import TextFeature as TF
         from layout import resolve_text
-        feat = TF(text="AB", x=50.0, y=25.0, align="center",
-                  font=self.FONT, size=10.0)
+
+        feat = TF(text="AB", x=50.0, y=25.0, align="center", font=self.FONT, size=10.0)
         layout = resolve_text(feat)
         tool = make_tool()
         gc = GCode(tool)
@@ -334,8 +328,8 @@ class TestVcarveMedialText:
     def test_text_z_within_max_depth(self):
         from config import TextFeature as TF
         from layout import resolve_text
-        feat = TF(text="H", x=50.0, y=25.0, align="center",
-                  font=self.FONT, size=10.0)
+
+        feat = TF(text="H", x=50.0, y=25.0, align="center", font=self.FONT, size=10.0)
         layout = resolve_text(feat)
         tool = make_tool(vbit_depth_max=1.5)
         gc = GCode(tool)
@@ -346,8 +340,8 @@ class TestVcarveMedialText:
     def test_text_no_unsafe_rapids(self):
         from config import TextFeature as TF
         from layout import resolve_text
-        feat = TF(text="M", x=50.0, y=25.0, align="center",
-                  font=self.FONT, size=10.0)
+
+        feat = TF(text="M", x=50.0, y=25.0, align="center", font=self.FONT, size=10.0)
         layout = resolve_text(feat)
         tool = make_tool()
         gc = GCode(tool)
@@ -358,8 +352,8 @@ class TestVcarveMedialText:
         """V-carve depth should vary — wide strokes deeper than narrow."""
         from config import TextFeature as TF
         from layout import resolve_text
-        feat = TF(text="O", x=50.0, y=25.0, align="center",
-                  font=self.FONT, size=12.0)
+
+        feat = TF(text="O", x=50.0, y=25.0, align="center", font=self.FONT, size=12.0)
         layout = resolve_text(feat)
         tool = make_tool(vbit_depth_max=5.0)
         gc = GCode(tool)

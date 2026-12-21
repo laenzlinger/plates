@@ -92,19 +92,20 @@ MATERIAL_DEFAULTS = {
 
 # === DATACLASSES ===
 
+
 @dataclass
 class PlateConfig:
     width: float
     height: float
     material: Literal["wood", "alu"]
     border: float = 0.0
-    swap_xy: bool = False   # swap X and Y in G-code output (for long-axis-Y mounting)
+    swap_xy: bool = False  # swap X and Y in G-code output (for long-axis-Y mounting)
 
 
 @dataclass
 class ToolConfig:
-    vbit_angle: float = 60.0        # included angle degrees
-    vbit_depth_max: float = 3.0     # max V-carve depth mm
+    vbit_angle: float = 60.0  # included angle degrees
+    vbit_depth_max: float = 3.0  # max V-carve depth mm
     end_mill_dia: float = 3.0
     depth_per_pass: float = 0.3
     safe_z: float = 5.0
@@ -113,8 +114,8 @@ class ToolConfig:
     feeds_xy: float = 800.0
     feeds_z: float = 200.0
     # Medial axis V-carve tuning
-    vcarve_densify: float = -1.0    # centerline densify_distance (-1 = auto)
-    vcarve_min_branch: float = -1.0 # centerline min_branch_length (-1 = auto)
+    vcarve_densify: float = -1.0  # centerline densify_distance (-1 = auto)
+    vcarve_min_branch: float = -1.0  # centerline min_branch_length (-1 = auto)
     # Tool change position (machine coordinates)
     tool_change_x: float = 110.0
     tool_change_y: float = 5.0
@@ -140,15 +141,15 @@ class TextFeature:
     size: float = 8.0
     strategy: Literal["vcarve", "pocket", "outline", "pocket_vcarve"] = "vcarve"
     depth: float = 0.5
-    vcarve_densify: float | None = None    # override tool-level setting
-    vcarve_min_branch: float | None = None # override tool-level setting
+    vcarve_densify: float | None = None  # override tool-level setting
+    vcarve_min_branch: float | None = None  # override tool-level setting
 
 
 @dataclass
 class RectFeature:
     type: str = "rect"
-    x: float = 0.0                  # left edge
-    y: float = 0.0                  # bottom edge
+    x: float = 0.0  # left edge
+    y: float = 0.0  # bottom edge
     width: float = 10.0
     height: float = 10.0
     strategy: Literal["profile", "pocket"] = "profile"
@@ -158,8 +159,8 @@ class RectFeature:
 @dataclass
 class CircleFeature:
     type: str = "circle"
-    x: float = 0.0                  # center
-    y: float = 0.0                  # center
+    x: float = 0.0  # center
+    y: float = 0.0  # center
     diameter: float = 10.0
     strategy: Literal["profile", "pocket"] = "profile"
     depth: float = 0.5
@@ -188,14 +189,13 @@ class RoundedRectFeature:
     x, y: bottom-left corner of the rectangle (same convention as RectFeature).
     corner_radius: radius applied to the three rounded corners (default 3.0mm).
     """
+
     type: str = "rounded_rect"
     x: float = 0.0
     y: float = 0.0
     width: float = 16.0
     height: float = 6.0
-    sharp_corner: Literal[
-        "top-left", "top-right", "bottom-left", "bottom-right"
-    ] = "bottom-left"
+    sharp_corner: Literal["top-left", "top-right", "bottom-left", "bottom-right"] = "bottom-left"
     corner_radius: float = 3.0
     strategy: Literal["vcarve"] = "vcarve"
 
@@ -231,6 +231,7 @@ class Config:
 
 
 # === LOADING ===
+
 
 def _load_tool(raw: dict, material: str) -> ToolConfig:
     """Merge material defaults with explicit tool config."""
@@ -358,6 +359,7 @@ def load(path: str | Path) -> Config:
 
 def _validate_feature_bounds(feat: Feature, plate: PlateConfig, idx: int):
     """Warn if feature center is outside plate bounds."""
+
     def warn(msg):
         print(f"  WARNING: feature[{idx}] ({feat.type}): {msg}")
 

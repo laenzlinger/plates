@@ -32,6 +32,7 @@ from toolpath.vcarve import vcarve_line
 
 # === HELPERS ===
 
+
 def make_tool(**kwargs) -> ToolConfig:
     defaults = {
         "vbit_angle": 60.0,
@@ -51,8 +52,10 @@ def make_tool(**kwargs) -> ToolConfig:
 def flat_map(offset: float = 0.0, cols: int = 3, rows: int = 3) -> HeightMap:
     """3x3 height map with uniform offset."""
     return HeightMap(
-        x_min=-50.0, x_max=50.0,
-        y_min=-50.0, y_max=50.0,
+        x_min=-50.0,
+        x_max=50.0,
+        y_min=-50.0,
+        y_max=50.0,
         grid=[[offset] * cols for _ in range(rows)],
     )
 
@@ -115,8 +118,8 @@ def rapid_z_values(gcode: str) -> list[float]:
 
 # === HeightMap construction ===
 
-class TestHeightMapConstruction:
 
+class TestHeightMapConstruction:
     def test_valid_2x2_grid(self):
         hm = HeightMap(0.0, 10.0, 0.0, 10.0, [[0.0, 0.1], [0.2, 0.3]])
         assert hm.rows == 2
@@ -147,8 +150,7 @@ class TestHeightMapConstruction:
         assert hm.max_deviation == pytest.approx(0.05)
 
     def test_max_deviation_mixed(self):
-        hm = HeightMap(0.0, 10.0, 0.0, 10.0,
-                       [[-0.1, 0.2], [0.05, -0.15]])
+        hm = HeightMap(0.0, 10.0, 0.0, 10.0, [[-0.1, 0.2], [0.05, -0.15]])
         assert hm.max_deviation == pytest.approx(0.2)
 
     def test_mean_offset_flat(self):
@@ -156,15 +158,14 @@ class TestHeightMapConstruction:
         assert hm.mean_offset == pytest.approx(0.1)
 
     def test_mean_offset_symmetric(self):
-        hm = HeightMap(0.0, 10.0, 0.0, 10.0,
-                       [[-0.1, 0.1], [0.1, -0.1]])
+        hm = HeightMap(0.0, 10.0, 0.0, 10.0, [[-0.1, 0.1], [0.1, -0.1]])
         assert hm.mean_offset == pytest.approx(0.0)
 
 
 # === HeightMap.z_offset — interpolation ===
 
-class TestHeightMapInterpolation:
 
+class TestHeightMapInterpolation:
     def test_flat_zero_returns_zero_everywhere(self):
         hm = flat_map(0.0)
         assert hm.z_offset(0.0, 0.0) == pytest.approx(0.0)
@@ -180,10 +181,10 @@ class TestHeightMapInterpolation:
         """Interpolation at grid corners must return the exact grid values."""
         grid = [[0.1, 0.2], [0.3, 0.4]]
         hm = HeightMap(0.0, 10.0, 0.0, 10.0, grid)
-        assert hm.z_offset(0.0, 0.0) == pytest.approx(0.1)   # row0, col0
+        assert hm.z_offset(0.0, 0.0) == pytest.approx(0.1)  # row0, col0
         assert hm.z_offset(10.0, 0.0) == pytest.approx(0.2)  # row0, col1
         assert hm.z_offset(0.0, 10.0) == pytest.approx(0.3)  # row1, col0
-        assert hm.z_offset(10.0, 10.0) == pytest.approx(0.4) # row1, col1
+        assert hm.z_offset(10.0, 10.0) == pytest.approx(0.4)  # row1, col1
 
     def test_centre_bilinear(self):
         """Centre of 2x2 grid should be mean of all four corners."""
@@ -233,9 +234,7 @@ class TestHeightMapInterpolation:
     def test_3x3_centre_of_inner_cell(self):
         """Centre of each cell in a 3x3 grid should interpolate correctly."""
         # Ramp: offset = col index
-        grid = [[0.0, 1.0, 2.0],
-                [0.0, 1.0, 2.0],
-                [0.0, 1.0, 2.0]]
+        grid = [[0.0, 1.0, 2.0], [0.0, 1.0, 2.0], [0.0, 1.0, 2.0]]
         hm = HeightMap(0.0, 20.0, 0.0, 20.0, grid)
         # Centre of left cell (col 0..1): x=5, expect offset=0.5
         assert hm.z_offset(5.0, 10.0) == pytest.approx(0.5, abs=1e-9)
@@ -245,20 +244,16 @@ class TestHeightMapInterpolation:
 
 # === HeightMap.load ===
 
-class TestHeightMapLoad:
 
+class TestHeightMapLoad:
     def _write_json(self, data: dict) -> Path:
-        with tempfile.NamedTemporaryFile(
-            mode="w", suffix=".json", delete=False
-        ) as f:
+        with tempfile.NamedTemporaryFile(mode="w", suffix=".json", delete=False) as f:
             json.dump(data, f)
             return Path(f.name)
 
     def test_round_trip(self):
         grid = [[0.1, 0.2, 0.3], [0.4, 0.5, 0.6]]
-        data = {"x_min": -10.0, "x_max": 10.0,
-                    "y_min": -5.0, "y_max": 5.0,
-                    "rows": 2, "cols": 3, "grid": grid}
+        data = {"x_min": -10.0, "x_max": 10.0, "y_min": -5.0, "y_max": 5.0, "rows": 2, "cols": 3, "grid": grid}
         path = self._write_json(data)
         hm = HeightMap.load(path)
         assert hm.x_min == pytest.approx(-10.0)
@@ -269,8 +264,7 @@ class TestHeightMapLoad:
         assert hm.grid[1][1] == pytest.approx(0.5)
 
     def test_raises_on_missing_key(self):
-        data = {"x_min": 0.0, "x_max": 10.0, "y_min": 0.0, "y_max": 10.0,
-                    "rows": 2, "grid": [[0.0, 0.1], [0.2, 0.3]]}
+        data = {"x_min": 0.0, "x_max": 10.0, "y_min": 0.0, "y_max": 10.0, "rows": 2, "grid": [[0.0, 0.1], [0.2, 0.3]]}
         # Missing "cols"
         path = self._write_json(data)
         with pytest.raises(ValueError, match="missing keys"):
@@ -278,8 +272,15 @@ class TestHeightMapLoad:
 
     def test_raises_on_size_mismatch(self):
         # Declared 3 cols but grid only has 2
-        data = {"x_min": 0.0, "x_max": 10.0, "y_min": 0.0, "y_max": 10.0,
-                    "rows": 2, "cols": 3, "grid": [[0.0, 0.1], [0.2, 0.3]]}
+        data = {
+            "x_min": 0.0,
+            "x_max": 10.0,
+            "y_min": 0.0,
+            "y_max": 10.0,
+            "rows": 2,
+            "cols": 3,
+            "grid": [[0.0, 0.1], [0.2, 0.3]],
+        }
         path = self._write_json(data)
         with pytest.raises(ValueError, match="does not match declared"):
             HeightMap.load(path)
@@ -287,8 +288,8 @@ class TestHeightMapLoad:
 
 # === HeightMapGCode ===
 
-class TestHeightMapGCode:
 
+class TestHeightMapGCode:
     def test_flat_zero_no_z_change(self):
         """With a flat zero map, Z values must be identical to plain GCode."""
         tool = make_tool()
@@ -308,8 +309,7 @@ class TestHeightMapGCode:
         gc_comp.feed_xy(30.0, 20.0)
         gc_comp.safe_lift()
 
-        assert cutting_z_values(gc_plain.output()) == \
-               pytest.approx(cutting_z_values(gc_comp.output()))
+        assert cutting_z_values(gc_plain.output()) == pytest.approx(cutting_z_values(gc_comp.output()))
 
     def test_uniform_offset_shifts_all_cutting_z(self):
         """Uniform offset of 0.05mm must shift every cutting Z by +0.05."""
@@ -320,8 +320,8 @@ class TestHeightMapGCode:
         gc = HeightMapGCode(tool, hm)
         gc.rapid_xy(0.0, 0.0)
         gc.rapid_z(tool.retract_z)
-        gc.feed_z(-1.0)        # should become -1.0 + 0.05 = -0.95
-        gc.feed_xyz(10.0, 0.0, -1.5)   # should become -1.5 + 0.05 = -1.45
+        gc.feed_z(-1.0)  # should become -1.0 + 0.05 = -0.95
+        gc.feed_xyz(10.0, 0.0, -1.5)  # should become -1.5 + 0.05 = -1.45
 
         zs = cutting_z_values(gc.output())
         assert zs[0] == pytest.approx(-1.0 + offset)
@@ -359,7 +359,7 @@ class TestHeightMapGCode:
 
         gc = HeightMapGCode(tool, hm)
         gc.rapid_xy(0.0, 0.0)
-        gc.feed_xyz(10.0, 0.0, 1.0)   # z=1.0 >= 0 — no compensation
+        gc.feed_xyz(10.0, 0.0, 1.0)  # z=1.0 >= 0 — no compensation
 
         zs = cutting_z_values(gc.output())
         assert zs[0] == pytest.approx(1.0)
@@ -371,9 +371,9 @@ class TestHeightMapGCode:
         hm = tilted_map()
 
         gc = HeightMapGCode(tool, hm)
-        gc.rapid_xy(50.0, 50.0)        # move to where offset = 0.1
+        gc.rapid_xy(50.0, 50.0)  # move to where offset = 0.1
         gc.rapid_z(tool.retract_z)
-        gc.feed_z(-1.0)                # should become -1.0 + 0.1 = -0.9
+        gc.feed_z(-1.0)  # should become -1.0 + 0.1 = -0.9
 
         zs = cutting_z_values(gc.output())
         assert zs[0] == pytest.approx(-0.9, abs=1e-4)
@@ -386,9 +386,9 @@ class TestHeightMapGCode:
         gc = HeightMapGCode(tool, hm)
         gc.rapid_xy(0.0, 0.0)
         gc.rapid_z(tool.retract_z)
-        gc.feed_z(-1.0)                # at (0,0): offset=0 → z=-1.0
-        gc.feed_xy(50.0, 50.0)         # move (no Z) to (50,50)
-        gc.feed_z(-1.0)                # at (50,50): offset=0.1 → z=-0.9
+        gc.feed_z(-1.0)  # at (0,0): offset=0 → z=-1.0
+        gc.feed_xy(50.0, 50.0)  # move (no Z) to (50,50)
+        gc.feed_z(-1.0)  # at (50,50): offset=0.1 → z=-0.9
 
         zs = cutting_z_values(gc.output())
         assert zs[0] == pytest.approx(-1.0, abs=1e-4)
@@ -405,7 +405,7 @@ class TestHeightMapGCode:
         # feed_xyz moves to (50, 50) with cutting Z
         gc.feed_xyz(50.0, 50.0, -0.5)  # at (50,50): offset=0.1 → z=-0.4
         # feed_z: still at (50, 50)
-        gc.feed_z(-1.0)                # at (50,50): offset=0.1 → z=-0.9
+        gc.feed_z(-1.0)  # at (50,50): offset=0.1 → z=-0.9
 
         zs = cutting_z_values(gc.output())
         assert zs[0] == pytest.approx(-0.4, abs=1e-4)
@@ -418,7 +418,7 @@ class TestHeightMapGCode:
 
         gc = HeightMapGCode(tool, hm)
         gc.rapid_z(tool.retract_z)
-        gc.feed_z(-1.0)   # should use offset at (0,0) = 0.0
+        gc.feed_z(-1.0)  # should use offset at (0,0) = 0.0
 
         zs = cutting_z_values(gc.output())
         assert zs[0] == pytest.approx(-1.0, abs=1e-4)
@@ -426,8 +426,8 @@ class TestHeightMapGCode:
 
 # === Integration: full toolpath with heightmap ===
 
-class TestHeightMapIntegration:
 
+class TestHeightMapIntegration:
     def test_vcarve_line_z_shifted(self):
         """vcarve_line on HeightMapGCode should shift all cutting Z values."""
         offset = 0.08
@@ -452,8 +452,7 @@ class TestHeightMapIntegration:
         offset = 0.06
         tool = make_tool(depth_per_pass=0.5, end_mill_dia=3.0)
         hm = flat_map(offset)
-        feat = RectFeature(x=0.0, y=0.0, width=30.0, height=20.0,
-                           strategy="profile", depth=1.5)
+        feat = RectFeature(x=0.0, y=0.0, width=30.0, height=20.0, strategy="profile", depth=1.5)
 
         gc_plain = GCode(tool)
         profile_rect(gc_plain, feat)
@@ -472,8 +471,7 @@ class TestHeightMapIntegration:
         """Rapid Z values (retracts) must stay at their nominal heights."""
         tool = make_tool(safe_z=5.0, retract_z=1.0)
         hm = flat_map(0.12)
-        feat = RectFeature(x=0.0, y=0.0, width=30.0, height=20.0,
-                           strategy="profile", depth=1.0)
+        feat = RectFeature(x=0.0, y=0.0, width=30.0, height=20.0, strategy="profile", depth=1.0)
 
         gc = HeightMapGCode(tool, hm)
         profile_rect(gc, feat)
@@ -492,8 +490,7 @@ class TestHeightMapIntegration:
 
         plate = PlateConfig(width=100.0, height=50.0, material="alu")
         tool = _load_tool({}, "alu")
-        feat = RectFeature(x=5.0, y=5.0, width=40.0, height=20.0,
-                           strategy="profile", depth=1.0)
+        feat = RectFeature(x=5.0, y=5.0, width=40.0, height=20.0, strategy="profile", depth=1.0)
         conf = Config(plate=plate, tool=tool, features=[feat])
 
         gcode_plain = generate_gcode(conf, {}, heightmap=None)

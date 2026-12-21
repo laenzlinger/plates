@@ -16,8 +16,8 @@ class GCode:
     def __init__(self, tool: ToolConfig):
         self.tool = tool
         self.lines: list[str] = []
-        self._current_z: float = tool.safe_z   # track Z to avoid redundant lifts
-        self._modal_f: float | None = None      # track feed rate modal state
+        self._current_z: float = tool.safe_z  # track Z to avoid redundant lifts
+        self._modal_f: float | None = None  # track feed rate modal state
 
     # === EMISSION ===
 
@@ -149,7 +149,7 @@ class GCode:
         self.feed_xy(cx + hw, cy + hh)
         self.feed_xy(cx - hw, cy + hh)
         self.feed_xy(cx - hw, cy - hh)
-        self.feed_xy(cx,      cy - hh)
+        self.feed_xy(cx, cy - hh)
         self.safe_lift()
 
     # === HEADER / FOOTER ===
@@ -160,12 +160,12 @@ class GCode:
         self.comment(f"Tool: {self.tool.end_mill_dia}mm end mill, V-bit {self.tool.vbit_angle}deg")
         self.comment(f"Feed XY: {self.tool.feeds_xy} mm/min  Z: {self.tool.feeds_z} mm/min")
         self.emit()
-        self.emit("G21")       # mm
-        self.emit("G90")       # absolute
-        self.emit("G17")       # XY plane
+        self.emit("G21")  # mm
+        self.emit("G90")  # absolute
+        self.emit("G17")  # XY plane
         self.emit()
         self.emit(f"M3 S{self.tool.spindle_rpm}")
-        self.emit("G4 P2")     # spindle spin-up
+        self.emit("G4 P2")  # spindle spin-up
         self.emit()
 
     def footer(self):

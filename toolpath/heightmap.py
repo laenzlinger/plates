@@ -49,16 +49,16 @@ class HeightMap:
 
     def __init__(
         self,
-        x_min: float, x_max: float,
-        y_min: float, y_max: float,
+        x_min: float,
+        x_max: float,
+        y_min: float,
+        y_max: float,
         grid: list[list[float]],
     ):
         rows = len(grid)
         cols = len(grid[0]) if rows else 0
         if rows < 2 or cols < 2:
-            raise ValueError(
-                f"Height map grid must be at least 2x2, got {rows}x{cols}"
-            )
+            raise ValueError(f"Height map grid must be at least 2x2, got {rows}x{cols}")
         if any(len(row) != cols for row in grid):
             raise ValueError("Height map grid rows have inconsistent length")
         if x_min >= x_max:
@@ -92,8 +92,7 @@ class HeightMap:
         )
         if hm.rows != int(data["rows"]) or hm.cols != int(data["cols"]):
             raise ValueError(
-                f"Height map grid size {hm.rows}x{hm.cols} "
-                f"does not match declared {data['rows']}x{data['cols']}"
+                f"Height map grid size {hm.rows}x{hm.cols} does not match declared {data['rows']}x{data['cols']}"
             )
         return hm
 
@@ -127,12 +126,7 @@ class HeightMap:
         z10 = self.grid[row1][col0]
         z11 = self.grid[row1][col1]
 
-        return (
-            z00 * (1 - fx) * (1 - fy)
-            + z01 * fx       * (1 - fy)
-            + z10 * (1 - fx) * fy
-            + z11 * fx       * fy
-        )
+        return z00 * (1 - fx) * (1 - fy) + z01 * fx * (1 - fy) + z10 * (1 - fx) * fy + z11 * fx * fy
 
     @property
     def max_deviation(self) -> float:

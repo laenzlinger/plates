@@ -11,8 +11,6 @@ Catches the kinds of output bugs that only show up in the final file:
   - Display offset direction (sign)
 """
 
-
-
 import subprocess
 from pathlib import Path
 
@@ -29,8 +27,9 @@ from toolpath.common import GCode
 
 def _find_roboto() -> str:
     try:
-        r = subprocess.run(["fc-match", "--format=%{file}", "Roboto-Bold"],
-                           capture_output=True, text=True, timeout=5, check=False)
+        r = subprocess.run(
+            ["fc-match", "--format=%{file}", "Roboto-Bold"], capture_output=True, text=True, timeout=5, check=False
+        )
         p = r.stdout.strip()
         if p and Path(p).exists():
             return p
@@ -49,6 +48,7 @@ FONT = _find_roboto()
 
 
 # === HELPERS ===
+
 
 def make_tool(**kwargs) -> ToolConfig:
     defaults = {
@@ -72,8 +72,8 @@ def gcode_lines(text: str) -> list[str]:
 
 # === VALIDATION ===
 
-class TestValidation:
 
+class TestValidation:
     def test_valid_gcode_no_errors(self):
         gc = GCode(make_tool())
         gc.header("test", "wood")
@@ -99,8 +99,8 @@ class TestValidation:
 
 # === HEADER / FOOTER ===
 
-class TestHeaderFooter:
 
+class TestHeaderFooter:
     def test_g21_present(self):
         gc = GCode(make_tool())
         gc.header("test", "wood")
@@ -152,8 +152,8 @@ class TestHeaderFooter:
 
 # === FEED RATES ===
 
-class TestFeedRates:
 
+class TestFeedRates:
     def test_feed_rate_appears_in_output(self):
         gc = GCode(make_tool(feeds_xy=600.0))
         gc.feed_xy(10.0, 20.0)
@@ -170,50 +170,61 @@ class TestFeedRates:
 
     def test_new_feed_rate_emitted(self):
         gc = GCode(make_tool(feeds_xy=800.0, feeds_z=200.0))
-        gc.feed_xy(10.0, 20.0)      # sets F800
-        gc.feed_z(-1.0)             # different rate: F200
+        gc.feed_xy(10.0, 20.0)  # sets F800
+        gc.feed_z(-1.0)  # different rate: F200
         assert "F200" in gc.output()
 
 
 # === FULL PIPELINE ===
 
-class TestFullPipeline:
 
+class TestFullPipeline:
     def _make_config(self, features, material="wood"):
         """Build a minimal Config object without loading from YAML."""
         from config import Config, PlateConfig, _load_tool
+
         plate = PlateConfig(width=100.0, height=50.0, material=material)
         tool = _load_tool({}, material)
         return Config(plate=plate, tool=tool, features=features)
 
     def test_rect_profile_gcode_valid(self):
-        conf = self._make_config([
-            RectFeature(x=5.0, y=5.0, width=40.0, height=20.0,
-                        strategy="profile", depth=2.0),
-        ])
+        conf = self._make_config(
+            [
+                RectFeature(x=5.0, y=5.0, width=40.0, height=20.0, strategy="profile", depth=2.0),
+            ]
+        )
         gcode = generate_gcode(conf, {})
         assert validate_gcode(gcode) == []
 
     def test_circle_profile_gcode_valid(self):
-        conf = self._make_config([
-            CircleFeature(x=50.0, y=25.0, diameter=15.0,
-                          strategy="profile", depth=2.0),
-        ])
+        conf = self._make_config(
+            [
+                CircleFeature(x=50.0, y=25.0, diameter=15.0, strategy="profile", depth=2.0),
+            ]
+        )
         gcode = generate_gcode(conf, {})
         assert validate_gcode(gcode) == []
 
     def test_line_vcarve_gcode_valid(self):
-        conf = self._make_config([
-            LineFeature(x1=5.0, y1=5.0, x2=95.0, y2=5.0),
-        ])
+        conf = self._make_config(
+            [
+                LineFeature(x1=5.0, y1=5.0, x2=95.0, y2=5.0),
+            ]
+        )
         gcode = generate_gcode(conf, {})
         assert validate_gcode(gcode) == []
 
     def test_text_vcarve_gcode_valid(self):
         from layout import resolve_text
+
         feat = TextFeature(
-            text="TEST", x=50.0, y=25.0, align="center",
-            font=FONT, size=8.0, strategy="vcarve",
+            text="TEST",
+            x=50.0,
+            y=25.0,
+            align="center",
+            font=FONT,
+            size=8.0,
+            strategy="vcarve",
         )
         conf = self._make_config([feat])
         layouts = {0: resolve_text(feat)}
@@ -222,13 +233,13 @@ class TestFullPipeline:
 
     def test_alu_uses_lower_feed_than_wood(self):
         """Alu config must produce lower feed rates than wood."""
-        feat = RectFeature(x=5.0, y=5.0, width=40.0, height=20.0,
-                           strategy="profile", depth=1.0)
+        feat = RectFeature(x=5.0, y=5.0, width=40.0, height=20.0, strategy="profile", depth=1.0)
 
         wood_conf = self._make_config([feat], material="wood")
         alu_conf = self._make_config([feat], material="alu")
 
         import re
+
         def max_feed(gcode):
             feeds = [int(m) for m in re.findall(r"F(\d+)", gcode)]
             return max(feeds) if feeds else 0
@@ -239,13 +250,13 @@ class TestFullPipeline:
 
     def test_multiple_features_all_present(self):
         """G-code should contain moves for all features, not just the first."""
-        conf = self._make_config([
-            RectFeature(x=5.0, y=5.0, width=20.0, height=10.0,
-                        strategy="profile", depth=1.0),
-            CircleFeature(x=50.0, y=25.0, diameter=10.0,
-                          strategy="profile", depth=1.0),
-            LineFeature(x1=5.0, y1=40.0, x2=95.0, y2=40.0),
-        ])
+        conf = self._make_config(
+            [
+                RectFeature(x=5.0, y=5.0, width=20.0, height=10.0, strategy="profile", depth=1.0),
+                CircleFeature(x=50.0, y=25.0, diameter=10.0, strategy="profile", depth=1.0),
+                LineFeature(x1=5.0, y1=40.0, x2=95.0, y2=40.0),
+            ]
+        )
         gcode = generate_gcode(conf, {})
         # Each feature leaves a distinctive mark in the output:
         # rect: visits X near its corners (5..25)
@@ -257,9 +268,15 @@ class TestFullPipeline:
 
     def test_no_line_exceeds_70_chars(self):
         from layout import resolve_text
+
         feat = TextFeature(
-            text="ABCDEF", x=50.0, y=25.0, align="center",
-            font=FONT, size=10.0, strategy="vcarve",
+            text="ABCDEF",
+            x=50.0,
+            y=25.0,
+            align="center",
+            font=FONT,
+            size=10.0,
+            strategy="vcarve",
         )
         conf = self._make_config([feat])
         layouts = {0: resolve_text(feat)}

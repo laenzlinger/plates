@@ -50,8 +50,8 @@ BEZIER_PGF = """
 
 # === PGF PARSER ===
 
-class TestPgfParser:
 
+class TestPgfParser:
     def test_bounding_box(self):
         orn = parse(SQUARE_PGF)
         assert orn.x_min == 0.0
@@ -66,7 +66,7 @@ class TestPgfParser:
 
     def test_contour_count(self):
         orn = parse(SQUARE_PGF)
-        assert len(orn.contours) == 2   # square + diagonal
+        assert len(orn.contours) == 2  # square + diagonal
 
     def test_move_segment(self):
         orn = parse(SQUARE_PGF)
@@ -90,7 +90,7 @@ class TestPgfParser:
         assert len(orn.contours) == 1
         seg_type, pts = orn.contours[0][1]
         assert seg_type == "curve"
-        assert len(pts) == 3   # (c1x,c1y), (c2x,c2y), (x,y)
+        assert len(pts) == 3  # (c1x,c1y), (c2x,c2y), (x,y)
         assert pts[2] == pytest.approx((50.0, 0.0))
 
     def test_rule_dimensions(self):
@@ -115,7 +115,7 @@ class TestPgfParser:
     def test_negative_coordinates(self):
         pgf = "\\r -5 -5 5 5\n\\i\n\\m -5 -5\n\\l 5 5\n\\o\n\\s"
         orn = parse(pgf)
-        _,  pts = orn.contours[0][0]
+        _, pts = orn.contours[0][0]
         assert pts[0] == pytest.approx((-5.0, -5.0))
 
     def test_bare_bbox_no_backslash_r(self):
@@ -145,12 +145,11 @@ class TestPgfParser:
 
 # === PLACE ===
 
-class TestPlace:
 
+class TestPlace:
     def test_scale_to_target_width(self):
-        orn = parse(SQUARE_PGF)   # 100x100
-        contours = place(orn, target_width_mm=10.0, target_height_mm=None,
-                         origin_x=0.0, origin_y=0.0)
+        orn = parse(SQUARE_PGF)  # 100x100
+        contours = place(orn, target_width_mm=10.0, target_height_mm=None, origin_x=0.0, origin_y=0.0)
         # First move should map (0,0) → (0,0)
         _, pts = contours[0][0]
         assert pts[0] == pytest.approx((0.0, 0.0))
@@ -159,9 +158,8 @@ class TestPlace:
         assert pts[0] == pytest.approx((10.0, 0.0))
 
     def test_scale_to_target_height(self):
-        orn = parse(SQUARE_PGF)   # 100x100
-        contours = place(orn, target_width_mm=10.0, target_height_mm=5.0,
-                         origin_x=0.0, origin_y=0.0)
+        orn = parse(SQUARE_PGF)  # 100x100
+        contours = place(orn, target_width_mm=10.0, target_height_mm=5.0, origin_x=0.0, origin_y=0.0)
         # (100,100) should map to (10, 5)
         # find the line to (100,100)
         _, pts = contours[0][3]  # 4th segment: line to (0,100)
@@ -169,15 +167,13 @@ class TestPlace:
 
     def test_origin_translation(self):
         orn = parse(SQUARE_PGF)
-        contours = place(orn, target_width_mm=10.0, target_height_mm=None,
-                         origin_x=5.0, origin_y=3.0)
+        contours = place(orn, target_width_mm=10.0, target_height_mm=None, origin_x=5.0, origin_y=3.0)
         _, pts = contours[0][0]
         assert pts[0] == pytest.approx((5.0, 3.0))
 
     def test_flip_x(self):
         orn = parse(SQUARE_PGF)
-        contours = place(orn, target_width_mm=10.0, target_height_mm=None,
-                         origin_x=0.0, origin_y=0.0, flip_x=True)
+        contours = place(orn, target_width_mm=10.0, target_height_mm=None, origin_x=0.0, origin_y=0.0, flip_x=True)
         # (0,0) flipped X at width=100 → (100,0) → scaled to (10,0)
         _, pts = contours[0][0]
         assert pts[0] == pytest.approx((10.0, 0.0))
@@ -187,8 +183,7 @@ class TestPlace:
 
     def test_flip_y(self):
         orn = parse(SQUARE_PGF)
-        contours = place(orn, target_width_mm=10.0, target_height_mm=None,
-                         origin_x=0.0, origin_y=0.0, flip_y=True)
+        contours = place(orn, target_width_mm=10.0, target_height_mm=None, origin_x=0.0, origin_y=0.0, flip_y=True)
         # (0,0) flipped Y at height=100 → (0,100) → scaled to (0,10)
         _, pts = contours[0][0]
         assert pts[0] == pytest.approx((0.0, 10.0))
@@ -197,23 +192,23 @@ class TestPlace:
         """Ornament with x_min=10 should still place at origin_x."""
         pgf = "\\r 10 0 110 100\n\\i\n\\m 10 0\n\\l 110 100\n\\o\n\\s"
         orn = parse(pgf)
-        contours = place(orn, target_width_mm=10.0, target_height_mm=None,
-                         origin_x=5.0, origin_y=0.0)
+        contours = place(orn, target_width_mm=10.0, target_height_mm=None, origin_x=5.0, origin_y=0.0)
         _, pts = contours[0][0]
         assert pts[0] == pytest.approx((5.0, 0.0))
 
 
 # === FRAME BUILDER ===
 
+
 def _square_orn(size=100):
     return parse(f"\\r 0 0 {size} {size}\n\\i\n\\m 0 0\n\\l {size} 0\n\\l {size} {size}\n\\l 0 {size}\n\\o\n\\s")
 
+
 def _rule_orn(w=200, h=20):
-    return parse(f"\\r 0 0 {w} {h}\n\\i\n\\m 0 {h//2}\n\\l {w} {h//2}\n\\o\n\\s")
+    return parse(f"\\r 0 0 {w} {h}\n\\i\n\\m 0 {h // 2}\n\\l {w} {h // 2}\n\\o\n\\s")
 
 
 class TestFrameBuilder:
-
     def _build(self, pw=120.0, ph=60.0, **kwargs):
         """Build a frame using mock ornaments injected via monkeypatch."""
         return pw, ph, kwargs
@@ -250,6 +245,7 @@ class TestFrameBuilder:
         contours = build_frame(pw, ph, cfg)
 
         from toolpath.vcarve import contour_to_polyline
+
         for contour in contours:
             for px, py in contour_to_polyline(contour):
                 assert -0.1 <= px <= pw + 0.1, f"X={px} outside plate width {pw}"
@@ -277,6 +273,7 @@ class TestFrameBuilder:
     def test_frame_config_loaded_from_feature(self, monkeypatch):
         """FrameFeature parsed from YAML produces correct FrameConfig."""
         from config import _load_feature
+
         raw = {
             "type": "frame",
             "corner": 34,
@@ -294,6 +291,7 @@ class TestFrameBuilder:
 
     def test_frame_defaults_from_feature(self):
         from config import _load_feature
+
         raw = {"type": "frame"}
         feat = _load_feature(raw)
         assert feat.corner == 61

@@ -14,7 +14,10 @@ def _find_font(name: str) -> str:
     try:
         result = subprocess.run(
             ["fc-match", "--format=%{file}", name],
-            capture_output=True, text=True, timeout=5, check=False,
+            capture_output=True,
+            text=True,
+            timeout=5,
+            check=False,
         )
         path = result.stdout.strip()
         if path and Path(path).exists():
