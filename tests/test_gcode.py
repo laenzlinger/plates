@@ -13,6 +13,7 @@ Catches the kinds of output bugs that only show up in the final file:
 
 import subprocess
 from pathlib import Path
+from types import SimpleNamespace
 
 from config import (
     CircleFeature,
@@ -23,6 +24,7 @@ from config import (
 )
 from plates import generate_gcode, validate_gcode
 from toolpath.common import GCode
+from toolpath.pocket import pocket_vcarve_text
 
 
 def _find_roboto() -> str:
@@ -95,6 +97,33 @@ class TestValidation:
         gcode = "(this is a short comment)"
         errors = validate_gcode(gcode)
         assert errors == []
+
+
+# === SAFE START ===
+
+
+class TestLiftBeforeFirstMove:
+    """Z is unknown at program start and after a manual touch-off."""
+
+    def test_program_start_lifts_before_spindle_and_xy(self):
+        gc = GCode(make_tool(safe_z=5.0))
+        gc.header("test", "wood")
+        gc.rapid_xy(10.0, 20.0)
+        lines = gcode_lines(gc.output())
+        lift = lines.index("G0 Z5.000")
+        assert lines.index("G90") < lift < lines.index("M3 S12000")
+        assert lift < lines.index("G0 X10.000 Y20.000")
+
+    def test_tool_change_lifts_before_spindle_and_xy(self):
+        corners = [(10.0, 0.0), (10.0, 10.0), (0.0, 10.0)]
+        square = [("move", [(0.0, 0.0)]), *(("line", [p]) for p in corners), ("close", [])]
+        layout = SimpleNamespace(glyphs=[(SimpleNamespace(contours=[square]), None)])
+        gc = GCode(make_tool(safe_z=5.0))
+        pocket_vcarve_text(gc, layout, depth=1.0)
+        lines = gcode_lines(gc.output())
+        m0 = next(i for i, line in enumerate(lines) if line.startswith("M0"))
+        assert lines[m0 + 1] == "G0 Z5.000"
+        assert any(line.startswith("G0 X") for line in lines[m0 + 2 :])
 
 
 # === HEADER / FOOTER ===
