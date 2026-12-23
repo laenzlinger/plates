@@ -199,6 +199,7 @@ def pocket_vcarve_text(
     gc.emit("M5")
     gc.emit("M6 T2")
     gc.emit("M0 (Install V-bit, run Z touch-off macro, then resume)")
+    gc.rapid_z(gc.tool.safe_z)  # the touch-off leaves Z anywhere: always lift
     gc.emit(f"M3 S{gc.tool.spindle_rpm}")
     gc.emit("G4 P2")
     gc.emit()

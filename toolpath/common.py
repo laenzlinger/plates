@@ -163,6 +163,7 @@ class GCode:
         self.emit("G21")  # mm
         self.emit("G90")  # absolute
         self.emit("G17")  # XY plane
+        self.rapid_z(self.tool.safe_z)  # real Z is unknown here: always lift
         self.emit()
         self.emit(f"M3 S{self.tool.spindle_rpm}")
         self.emit("G4 P2")  # spindle spin-up
