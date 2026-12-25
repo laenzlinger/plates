@@ -6,4 +6,4 @@ _.python.venv = { path = ".venv", create = true }
 
 [tools]
 python = "{{ get_env(name='PYTHON_VERSION', default='3.13') }}"
-ruff = "latest"
+ruff = "0.16.1"
