@@ -18,7 +18,7 @@ grbl/grblHAL/FluidNC machines.
 
 ```sh
 mise install        # Python 3.13 + venv (requires mise)
-make install        # pip install dependencies
+make install        # install dependencies with uv
 make generate       # generate G-code + SVG for all examples → out/
 ```
 

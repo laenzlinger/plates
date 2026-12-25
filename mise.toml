@@ -2,9 +2,11 @@ min_version = "2024.9.5"
 
 [env]
 PROJECT_NAME = "{{ config_root | basename }}"
-# --seed: uv leaves pip out of new venvs
-_.python.venv = { path = ".venv", create = true, uv_create_args = ["--seed"] }
+_.python.venv = { path = ".venv", create = true }
+# uv uses the Python from mise instead of downloading its own
+UV_PYTHON_PREFERENCE = "only-system"
 
 [tools]
 python = "{{ get_env(name='PYTHON_VERSION', default='3.13') }}"
 ruff = "0.16.1"
+uv = "0.14.0"

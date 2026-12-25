@@ -3,34 +3,34 @@
 OUT := ./out
 
 install: ## Install dependencies into venv
-	mise exec -- python3 -m pip install -e ".[dev]"
+	mise exec -- uv sync --locked
 
 generate: ## Generate G-code and SVG preview for all examples
 	@mkdir -p $(OUT)
-	mise exec -- python3 plates.py examples/label.yaml --output-dir $(OUT)
-	mise exec -- python3 plates.py examples/panel.yaml --output-dir $(OUT)
-	mise exec -- python3 plates.py examples/framed-label.yaml --output-dir $(OUT)
+	mise exec -- uv run --locked python3 plates.py examples/label.yaml --output-dir $(OUT)
+	mise exec -- uv run --locked python3 plates.py examples/panel.yaml --output-dir $(OUT)
+	mise exec -- uv run --locked python3 plates.py examples/framed-label.yaml --output-dir $(OUT)
 
 preview: ## Generate SVG previews only (fast, no toolpath computation)
 	@mkdir -p $(OUT)
-	mise exec -- python3 plates.py examples/label.yaml --output-dir $(OUT) --preview-only
-	mise exec -- python3 plates.py examples/panel.yaml --output-dir $(OUT) --preview-only
-	mise exec -- python3 plates.py examples/framed-label.yaml --output-dir $(OUT) --preview-only
+	mise exec -- uv run --locked python3 plates.py examples/label.yaml --output-dir $(OUT) --preview-only
+	mise exec -- uv run --locked python3 plates.py examples/panel.yaml --output-dir $(OUT) --preview-only
+	mise exec -- uv run --locked python3 plates.py examples/framed-label.yaml --output-dir $(OUT) --preview-only
 
 gcode: ## Generate G-code only for all examples
 	@mkdir -p $(OUT)
-	mise exec -- python3 plates.py examples/label.yaml --output-dir $(OUT) --gcode-only
-	mise exec -- python3 plates.py examples/panel.yaml --output-dir $(OUT) --gcode-only
-	mise exec -- python3 plates.py examples/framed-label.yaml --output-dir $(OUT) --gcode-only
+	mise exec -- uv run --locked python3 plates.py examples/label.yaml --output-dir $(OUT) --gcode-only
+	mise exec -- uv run --locked python3 plates.py examples/panel.yaml --output-dir $(OUT) --gcode-only
+	mise exec -- uv run --locked python3 plates.py examples/framed-label.yaml --output-dir $(OUT) --gcode-only
 
 lint: ## Run ruff linter
 	mise exec -- ruff check .
 
 test: ## Run unit tests
-	mise exec -- python3 -m pytest
+	mise exec -- uv run --locked python3 -m pytest
 
 cov: ## Run tests with coverage report
-	mise exec -- python3 -m pytest --cov=. --cov-report=term-missing --ignore=tests
+	mise exec -- uv run --locked python3 -m pytest --cov=. --cov-report=term-missing --ignore=tests
 
 fmt: ## Format code with ruff
 	mise exec -- ruff format .

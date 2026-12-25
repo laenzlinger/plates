@@ -13,27 +13,19 @@ jobs:
     steps:
       - uses: actions/checkout@v4.3.1
 
-      - name: Set up Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: "3.13"
-          cache: "pip"
+      - uses: jdx/mise-action@v4
 
       - name: Install dependencies
         run: |
           sudo apt-get install -y fonts-roboto fontconfig
           fc-cache -f
-          pip install -e ".[dev]"
+          make install
 
       - name: Lint
-        run: ruff check .
+        run: make lint
 
       - name: Test
-        run: pytest --tb=short
+        run: make test
 
       - name: Generate examples (G-code + SVG)
-        run: |
-          mkdir -p out
-          python3 plates.py examples/label.yaml --output-dir out
-          python3 plates.py examples/panel.yaml --output-dir out
-          python3 plates.py examples/framed-label.yaml --output-dir out
+        run: make generate
