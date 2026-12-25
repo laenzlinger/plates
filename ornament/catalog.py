@@ -18,6 +18,8 @@ from ornament.pgf import PgfOrnament, parse_file
 
 # Layout and file names as of pgfornament 1.4
 CTAN_BASE = "https://mirrors.ctan.org/graphics/pgf/contrib/pgfornament/generic"
+# CTAN redirects every request to a random mirror, and some mirrors are broken
+DOWNLOAD_ATTEMPTS = 5
 CACHE_DIR = Path.home() / ".cache" / "plates" / "ornaments"
 
 # === ORNAMENT METADATA ===
@@ -78,15 +80,20 @@ def fetch(num: int, collection: str = "vectorian") -> Path:
     CACHE_DIR.mkdir(parents=True, exist_ok=True)
     family = "pgfhan" if collection == "han" else "vectorian"
     url = f"{CTAN_BASE}/{family}/pgfornament-{family}{num}.pgf"
-    try:
-        urllib.request.urlretrieve(url, path)
-    except Exception as e:
-        raise RuntimeError(
-            f"Could not download ornament {collection}/{num} from CTAN: {e}\n"
-            f"URL: {url}\n"
-            f"Check your internet connection or manually place the file at:\n"
-            f"  {path}"
-        )
+    for attempt in range(1, DOWNLOAD_ATTEMPTS + 1):
+        try:
+            urllib.request.urlretrieve(url, path)
+            break
+        except Exception as e:
+            path.unlink(missing_ok=True)  # no half-written file in the cache
+            if attempt < DOWNLOAD_ATTEMPTS:
+                continue
+            raise RuntimeError(
+                f"Could not download ornament {collection}/{num} from CTAN: {e}\n"
+                f"URL: {url}\n"
+                f"Check your internet connection or manually place the file at:\n"
+                f"  {path}"
+            )
     return path
 
 

@@ -7,6 +7,7 @@ so tests run offline.
 
 import pytest
 
+from ornament import catalog
 from ornament.frame import FrameConfig, build_frame
 from ornament.pgf import parse, place
 
@@ -299,3 +300,30 @@ class TestFrameBuilder:
         assert feat.margin == pytest.approx(3.0)
         assert feat.corner_size is None
         assert feat.tile is False
+
+
+class TestCatalogFetch:
+    def test_retries_when_a_mirror_fails(self, monkeypatch, tmp_path):
+        calls = []
+
+        def download(url, path):
+            calls.append(url)
+            if len(calls) < 3:
+                raise OSError("bad mirror")
+            path.write_text("pgf")
+
+        monkeypatch.setattr("ornament.catalog.CACHE_DIR", tmp_path)
+        monkeypatch.setattr("urllib.request.urlretrieve", download)
+        assert catalog.fetch(61).read_text() == "pgf"
+        assert len(calls) == 3
+
+    def test_gives_up_after_all_attempts(self, monkeypatch, tmp_path):
+        def download(url, path):
+            path.write_text("partial")
+            raise OSError("bad mirror")
+
+        monkeypatch.setattr("ornament.catalog.CACHE_DIR", tmp_path)
+        monkeypatch.setattr("urllib.request.urlretrieve", download)
+        with pytest.raises(RuntimeError, match="bad mirror"):
+            catalog.fetch(61)
+        assert not list(tmp_path.iterdir())
