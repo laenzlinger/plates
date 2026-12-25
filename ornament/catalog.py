@@ -16,8 +16,8 @@ from pathlib import Path
 
 from ornament.pgf import PgfOrnament, parse_file
 
-CTAN_BASE = "https://mirrors.ctan.org/macros/latex/contrib/tkz/pgfornament/generic/vectorian"
-CTAN_HAN_BASE = "https://mirrors.ctan.org/macros/latex/contrib/tkz/pgfornament/generic/pgfhan"
+# Layout and file names as of pgfornament 1.4
+CTAN_BASE = "https://mirrors.ctan.org/graphics/pgf/contrib/pgfornament/generic"
 CACHE_DIR = Path.home() / ".cache" / "plates" / "ornaments"
 
 # === ORNAMENT METADATA ===
@@ -76,7 +76,8 @@ def fetch(num: int, collection: str = "vectorian") -> Path:
         return path
 
     CACHE_DIR.mkdir(parents=True, exist_ok=True)
-    url = f"{CTAN_HAN_BASE}/pgfhan{num}.pgf" if collection == "han" else f"{CTAN_BASE}/vectorian{num}.pgf"
+    family = "pgfhan" if collection == "han" else "vectorian"
+    url = f"{CTAN_BASE}/{family}/pgfornament-{family}{num}.pgf"
     try:
         urllib.request.urlretrieve(url, path)
     except Exception as e:

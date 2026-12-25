@@ -115,7 +115,7 @@ feeds:
 
 ## Ornament frames
 
-Ornament numbers refer to the [pgfornament vectorian](https://mirrors.ctan.org/macros/latex/contrib/tkz/pgfornament/doc/ornaments.pdf) collection.
+Ornament numbers refer to the [pgfornament vectorian](https://mirrors.ctan.org/graphics/pgf/contrib/pgfornament/doc/pgfornament-doc.pdf) collection.
 Files are downloaded from CTAN on first use and cached in `~/.cache/plates/ornaments/`.
 
 Recommended corner + edge combinations:
