@@ -2,7 +2,8 @@ min_version = "2024.9.5"
 
 [env]
 PROJECT_NAME = "{{ config_root | basename }}"
-_.python.venv = { path = ".venv", create = true }
+# --seed: uv leaves pip out of new venvs
+_.python.venv = { path = ".venv", create = true, uv_create_args = ["--seed"] }
 
 [tools]
 python = "{{ get_env(name='PYTHON_VERSION', default='3.13') }}"
